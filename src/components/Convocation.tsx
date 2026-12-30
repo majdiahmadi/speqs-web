@@ -414,8 +414,8 @@ export function ConvocationArchive() {
                 agama. Sijil penyertaan ini bukan kelayakan akademik untuk
                 kemasukan ke diploma atau ijazah.
               </p>
-              <a className="doc" href={sitePath('#sijil')}>
-                Lihat contoh sijil <ArrowRight size={17} />
+              <a className="doc" href={sitePath('#testimoni')}>
+                Baca pengalaman peserta <ArrowRight size={17} />
               </a>
             </div>
             <a className="btn" href={sitePath('#pakej-topik')}>

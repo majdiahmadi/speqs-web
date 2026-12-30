@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { sitePath } from '../utils/sitePath';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
   Images,
+  Maximize2,
+  X,
   Quote,
 } from 'lucide-react';
 import { TESTIMONIALS as quotes } from '../data/speqsData';
@@ -59,6 +62,60 @@ function CeremonyMemories() {
         />
       )}
     </div>
+  );
+}
+
+function ParticipantPost({
+  file,
+  transcript,
+}: {
+  file: string;
+  transcript: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const src = sitePath(file);
+  return (
+    <>
+      <button
+        type="button"
+        className="participant-post"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <img loading="lazy" width="610" height="968" src={src} alt="" />
+        <span>
+          Lihat hantaran peserta <Maximize2 size={16} />
+        </span>
+      </button>
+      <dialog
+        className="post-viewer"
+        aria-label="Hantaran peserta di Facebook"
+        ref={dialog}
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <div className="row">
+          <strong>Hantaran peserta</strong>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Tutup hantaran"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <img
+          loading="lazy"
+          src={src}
+          width="610"
+          height="968"
+          alt={transcript + ' Foto sijil penyertaan Pakej B 2026.'}
+        />
+        <small>Nama peserta dan tandatangan dirahsiakan.</small>
+      </dialog>
+    </>
   );
 }
 
@@ -129,6 +186,14 @@ export function Testimonials() {
             {expanded ? 'Ringkaskan' : 'Baca selanjutnya'}{' '}
             <ChevronDown size={18} />
           </button>
+          {quote.postImage && (
+            <ParticipantPost
+              file={quote.postImage}
+              transcript={quote.segments
+                .map((segment) => segment.text)
+                .join('')}
+            />
+          )}
         </div>
         <CeremonyMemories />
       </div>

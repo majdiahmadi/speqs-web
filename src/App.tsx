@@ -10,7 +10,6 @@ import { LecturersSection } from './components/LecturersSection';
 import { Navbar } from './components/Navbar';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PricingAndRegister } from './components/PricingAndRegister';
-import { Certificate } from './components/Certificate';
 import { Testimonials } from './components/Testimonials';
 import { Convocation } from './components/Convocation';
 import { type PackageId, type PaymentMode } from './data/speqsData';
@@ -42,6 +41,9 @@ export default function App() {
 
   // The first fragment navigation can run before React mounts the target.
   useEffect(() => {
+    // Keep previously shared certificate links pointed at the participant's post.
+    if (location.hash === '#sijil')
+      history.replaceState(history.state, '', '#testimoni');
     const hash = location.hash;
     if (!hash || hash.startsWith('#subjek-') || window.scrollY > 0) return;
     let cancelled = false;
@@ -136,7 +138,6 @@ export default function App() {
         />
         <StudentJourney />
         <Convocation />
-        <Certificate />
         <Testimonials />
         <PricingAndRegister
           recordedIds={recordedIds}

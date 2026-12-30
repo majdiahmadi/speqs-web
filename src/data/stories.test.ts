@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { certificateSubjects, PACKAGES, TESTIMONIALS } from './speqsData';
+import { TESTIMONIALS } from './speqsData';
 
 describe('Participant stories', () => {
   it('shows excerpts that occur verbatim in the full accounts', () => {
@@ -11,11 +11,11 @@ describe('Participant stories', () => {
     }
   });
 
-  it('matches the four subjects on the example to distinct Package B syllabus entries', () => {
-    const ids = certificateSubjects.map(([id]) => id);
-    const subjects = PACKAGES.find((p) => p.id === 'B')!.subjects;
-    expect(new Set(ids).size).toBe(4);
-    for (const id of ids) expect(subjects.some((s) => s.id === id)).toBe(true);
+  it('shows the redacted post with the matching Facebook feedback only', () => {
+    const attachments = TESTIMONIALS.filter((item) => item.postImage);
+    expect(attachments).toHaveLength(1);
+    expect(attachments[0].id).toBe('sijil-2026');
+    expect(attachments[0].postImage).toBe('images/perkongsian-peserta.webp');
   });
 
   it('keeps the personal Facebook story separate from the faculty highlights', () => {

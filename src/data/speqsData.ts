@@ -43,6 +43,7 @@ export interface TestimonialSegment {
 
 export interface TestimonialItem {
   excerpt: string;
+  postImage?: string;
   id: string;
   packageBadge: string;
   intakeLabel: string;
@@ -549,17 +550,10 @@ export const PACKAGES: SpeqsPackage[] = [
   },
 ];
 
-// Historical subject titles as printed on the 2026 sample.
-export const certificateSubjects = [
-  ['b-tafsir', 'Tafsir Al-Quran'],
-  ['b-takhrij', 'Asas Takhrij Al-Hadith'],
-  ['b-tajwid-lanjutan', 'Tajwid Lanjutan'],
-  ['b-hadith-tematik', 'Kajian Hadith Tematik'],
-] as const;
-
 export const TESTIMONIALS: TestimonialItem[] = [
   {
     id: 'sijil-2026',
+    postImage: 'images/perkongsian-peserta.webp',
     intakeLabel: 'Peserta SPeQS 2026',
     packageBadge: 'Pakej B',
     sourceLabel: 'Perkongsian peserta di Facebook',
