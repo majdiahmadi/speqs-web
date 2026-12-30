@@ -1,52 +1,136 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Images,
+  Quote,
+} from 'lucide-react';
 import { TESTIMONIALS as quotes } from '../data/speqsData';
+import { photos, still } from '../data/convocation';
+import { PhotoViewer } from './PhotoViewer';
+
+// Lead with the audience and leave the archive in broadcast order.
+const memories = [...photos].sort(
+  ([a], [b]) => Number(b === 'pagi-2110') - Number(a === 'pagi-2110'),
+);
+const album = memories.map(
+  ([file, caption]) => [still(file), caption] as const,
+);
+
+function CeremonyMemories() {
+  const [index, setIndex] = useState<number | null>(null);
+  return (
+    <div className="memory-gallery">
+      <div className="memory-grid">
+        {memories.map(([name, caption], i) => (
+          <button
+            key={name}
+            aria-haspopup="dialog"
+            aria-label={
+              i === 0
+                ? 'Lihat ' + memories.length + ' foto · ' + caption
+                : 'Lihat foto · ' + caption
+            }
+            onClick={() => setIndex(i)}
+          >
+            <img
+              loading="lazy"
+              width={i ? 320 : 1280}
+              height={i ? 180 : 720}
+              alt={caption}
+              src={still(name, i !== 0)}
+            />
+            {i === 0 && (
+              <span>
+                <Images size={17} /> {memories.length} foto
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <small>Galeri konvokesyen 2026 · USIMTV</small>
+      {index !== null && (
+        <PhotoViewer
+          album={album}
+          title="Galeri konvokesyen 2026"
+          index={index}
+          onClose={() => setIndex(null)}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Testimonials() {
   const [current, setCurrent] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const quote = quotes[current];
+  function move(by: number) {
+    setExpanded(false);
+    setCurrent((i) => (i + by + quotes.length) % quotes.length);
+  }
   return (
-    <section id="testimoni" className="block-section stories">
-      <div className="wrap">
-        <div className="row">
-          <h2>Suara peserta</h2>
-          <div className="controls">
-            <button
-              className="icon-btn"
-              aria-label="Testimoni sebelumnya"
-              onClick={() =>
-                setCurrent((current + quotes.length - 1) % quotes.length)
-              }
-            >
-              <ArrowLeft />
-            </button>
-            {current + 1} / {quotes.length}
-            <button
-              className="icon-btn"
-              aria-label="Testimoni seterusnya"
-              onClick={() => setCurrent((current + 1) % quotes.length)}
-            >
-              <ArrowRight />
-            </button>
+    <section
+      id="testimoni"
+      className="block-section stories"
+      aria-labelledby="voices"
+    >
+      <div className="wrap story-layout">
+        <div className="reader">
+          <div className="row">
+            <h2 id="voices">Suara peserta</h2>
+            <div className="controls">
+              <button
+                className="icon-btn"
+                aria-label="Testimoni sebelumnya"
+                onClick={() => move(-1)}
+              >
+                <ArrowLeft />
+              </button>
+              {current + 1} / {quotes.length}
+              <button
+                className="icon-btn"
+                aria-label="Testimoni seterusnya"
+                onClick={() => move(1)}
+              >
+                <ArrowRight />
+              </button>
+            </div>
           </div>
+          <div aria-live="polite" aria-atomic="true">
+            <figure key={quote.id}>
+              <Quote size={30} aria-hidden="true" />
+              <blockquote id="participant-text">
+                {expanded
+                  ? quote.segments.map((seg, i) =>
+                      seg.arabic ? (
+                        <span lang="ar" dir="rtl" key={i}>
+                          {seg.text}
+                        </span>
+                      ) : (
+                        seg.text
+                      ),
+                    )
+                  : quote.excerpt}
+              </blockquote>
+              <figcaption>
+                {quote.intakeLabel} · {quote.packageBadge}
+                <small>{quote.sourceLabel}</small>
+              </figcaption>
+            </figure>
+          </div>
+          <button
+            className="doc read-story"
+            aria-controls="participant-text"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? 'Ringkaskan' : 'Baca selanjutnya'}{' '}
+            <ChevronDown size={18} />
+          </button>
         </div>
-        <figure key={current} aria-live="polite">
-          <Quote size={35} />
-          <blockquote>
-            {quote.segments.map((seg, i) =>
-              seg.arabic ? (
-                <span lang="ar" dir="rtl" key={i}>
-                  {seg.text}
-                </span>
-              ) : (
-                seg.text
-              ),
-            )}
-          </blockquote>
-          <figcaption>
-            {quote.intakeLabel} · {quote.packageBadge}
-            <small>{quote.sourceLabel}</small>
-          </figcaption>
-        </figure>
+        <CeremonyMemories />
       </div>
     </section>
   );

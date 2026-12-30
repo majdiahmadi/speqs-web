@@ -45,6 +45,11 @@ export function FaqSection() {
                 <span aria-hidden="true">+</span>
               </summary>
               <p>{q.answer}</p>
+              {q.category === 'sijil' && (
+                <a className="doc" href="#sijil">
+                  Lihat contoh sijil penyertaan
+                </a>
+              )}
             </details>
           ))}
         </div>

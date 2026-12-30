@@ -10,6 +10,7 @@ import { LecturersSection } from './components/LecturersSection';
 import { Navbar } from './components/Navbar';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PricingAndRegister } from './components/PricingAndRegister';
+import { Certificate } from './components/Certificate';
 import { Testimonials } from './components/Testimonials';
 import { Convocation } from './components/Convocation';
 import { type PackageId, type PaymentMode } from './data/speqsData';
@@ -135,6 +136,7 @@ export default function App() {
         />
         <StudentJourney />
         <Convocation />
+        <Certificate />
         <Testimonials />
         <PricingAndRegister
           recordedIds={recordedIds}

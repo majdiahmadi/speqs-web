@@ -10,6 +10,7 @@ import './index.css';
 import './convocation.css';
 import './planner.css';
 import './presentation.css';
+import './stories.css';
 const archive = sitePath('konvokesyen');
 const isArchive =
   location.pathname === archive || location.pathname.startsWith(archive + '/');

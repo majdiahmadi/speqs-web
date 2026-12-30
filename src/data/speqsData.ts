@@ -42,6 +42,7 @@ export interface TestimonialSegment {
 }
 
 export interface TestimonialItem {
+  excerpt: string;
   id: string;
   packageBadge: string;
   intakeLabel: string;
@@ -80,6 +81,8 @@ export const PROGRAM_INFO = {
   officialLinks: {
     syllabusDoc: 'https://bit.ly/4fLduv8TOPIKDALAMSUBJEKSPEQS',
     faqDoc: 'https://bit.ly/3JooSRxSOALANLAZIMBERKAITANSPEQS',
+    convocationFacebook:
+      'https://www.facebook.com/permalink.php?story_fbid=pfbid0r59FiAFXHkBSXBioCTfWQw2niKHZjStdim41zFJJRNFdhDNg5rbArsETFmKMC8vGl&id=100086640675904',
     convocationYoutubeId: 'qaTU4lRf1Dg',
     convocationYoutubeUrl: 'https://www.youtube.com/watch?v=qaTU4lRf1Dg',
     convocationTitle:
@@ -546,9 +549,31 @@ export const PACKAGES: SpeqsPackage[] = [
   },
 ];
 
+// Historical subject titles as printed on the 2026 sample.
+export const certificateSubjects = [
+  ['b-tafsir', 'Tafsir Al-Quran'],
+  ['b-takhrij', 'Asas Takhrij Al-Hadith'],
+  ['b-tajwid-lanjutan', 'Tajwid Lanjutan'],
+  ['b-hadith-tematik', 'Kajian Hadith Tematik'],
+] as const;
+
 export const TESTIMONIALS: TestimonialItem[] = [
   {
+    id: 'sijil-2026',
+    intakeLabel: 'Peserta SPeQS 2026',
+    packageBadge: 'Pakej B',
+    sourceLabel: 'Perkongsian peserta di Facebook',
+    excerpt: 'Buka sampul, ada sijil yang dinanti-nantikan.',
+    segments: [
+      {
+        text: 'Tadi dapat mesej dari POS Malaysia maklum ada surat baru dihantar ke rumah. Tengok di bahagian luar post ada nama USIM. Buka sampul, ada sijil yang dinanti-nantikan.',
+      },
+    ],
+  },
+  {
     id: 't1',
+    excerpt:
+      'Walaupun kita tidak bersua muka sepanjang pengajian ini, diharap semoga kita bersama-sama di syurga Allah SWT nanti, insya-Allah.',
     packageBadge: 'Pakej A, B, C & D',
     intakeLabel: 'Peserta SPeQS Ambilan April 2025',
     sourceLabel: 'Kumpulan WhatsApp Pakej D SPeQS 2025',
@@ -561,6 +586,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't2',
+    excerpt:
+      'Sudah tentu saya dapat menikmati ilmu-ilmu Quran dan Sunnah. Semoga saya dapat mengikuti kursus ilmu di masa akan datang. Wassalam.',
     packageBadge: 'Pakej B',
     intakeLabel: 'Peserta SPeQS Ambilan April 2025',
     sourceLabel: 'Kumpulan WhatsApp Pakej B SPeQS 2025',
@@ -572,6 +599,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't3',
+    excerpt:
+      'Walaupun saya kadang-kadang terlepas kelas kerana komitmen, tetapi alhamdulillah rakaman banyak membantu.',
     packageBadge: 'Pakej B',
     intakeLabel: 'Peserta SPeQS Ambilan April 2025',
     sourceLabel: 'Kumpulan WhatsApp Pakej B SPeQS 2025',
@@ -587,6 +616,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't4',
+    excerpt:
+      'Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama. Bagi saya, ia ada peningkatan berbanding sesi lepas.',
     packageBadge: 'Pakej D',
     intakeLabel: 'Peserta SPeQS Ambilan April 2025',
     sourceLabel: 'Kumpulan WhatsApp Pakej D SPeQS 2025',

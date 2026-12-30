@@ -704,16 +704,6 @@ textarea {
 .controls button:hover {
   background: #234d62;
 }
-.stories figure {
-  margin: 40px auto 0;
-  max-width: 950px;
-  text-align: center;
-  animation: appear 0.28s ease-out;
-}
-.stories figure > svg {
-  color: var(--gold);
-  margin: auto auto 18px;
-}
 blockquote {
   font: 430 clamp(1.45rem, 2vw, 2rem)/1.38 var(--serif);
   text-wrap: pretty;
@@ -1204,9 +1194,6 @@ footer [lang='ar'] {
   .controls {
     gap: 7px;
     font-size: 0.9rem;
-  }
-  .stories figure {
-    margin-top: 24px;
   }
   .categories {
     margin-top: 12px;

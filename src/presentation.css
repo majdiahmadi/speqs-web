@@ -220,26 +220,12 @@ header {
 .profile-bar .controls button:hover {
   background: var(--highlight);
 }
-.stories blockquote {
-  line-height: 1.45;
-  font-weight: 440;
-  font-size: clamp(1.4rem, 1.88vw, 1.84rem);
-}
-.stories figure {
-  max-width: min(940px, 90%);
-}
-.stories figcaption {
-  color: var(--gold);
-}
 @media (max-width: 760px) {
   .hero:after {
     background-size: 84px;
     mask-image:
       radial-gradient(ellipse 36% 27% at 0 0, #000, transparent),
       radial-gradient(ellipse 36% 27% at 100% 0, #000, transparent);
-  }
-  .stories figure {
-    max-width: none;
   }
   .stories:before {
     mask-image: radial-gradient(ellipse 60% 30% at 100% 0, black, transparent);

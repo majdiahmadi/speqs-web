@@ -1,3 +1,4 @@
+import { PROGRAM_INFO } from '../data/speqsData';
 import { sitePath } from '../utils/sitePath';
 import { ReadingControl } from './ReadingControl';
 import { PhotoViewer } from './PhotoViewer';
@@ -16,6 +17,7 @@ import {
 import {
   formatTime,
   photos,
+  still,
   readRecording,
   recordings,
   type Recording,
@@ -25,8 +27,6 @@ import { Brand } from './Navbar';
 import { Footer } from './Footer';
 import { OfflineBanner } from './OfflineBanner';
 
-const still = (name: string, small = false) =>
-  sitePath('konvo/') + name + (small ? '-sm' : '') + '.webp';
 const watchUrl = (id: string, at = 0) =>
   'https://www.youtube.com/watch?v=' + id + (at ? '&t=' + at + 's' : '');
 const date = '19 Disember 2026';
@@ -173,6 +173,19 @@ function Player({
   );
 }
 
+function FacultyHighlights() {
+  return (
+    <a
+      className="doc faculty-film"
+      href={PROGRAM_INFO.officialLinks.convocationFacebook}
+      target="_blank"
+      rel="noreferrer"
+    >
+      Sorotan FPQS di Facebook <ExternalLink size={16} />
+    </a>
+  );
+}
+
 export function Convocation() {
   return (
     <section className="block-section" id="konvokesyen">
@@ -188,7 +201,14 @@ export function Convocation() {
             Rakaman penuh dan galeri <ArrowRight size={18} />
           </a>
         </div>
-        <Player recording={recordings[0]} poster={recordings[0].poster} home />
+        <div>
+          <Player
+            recording={recordings[0]}
+            poster={recordings[0].poster}
+            home
+          />
+          <FacultyHighlights />
+        </div>
       </div>
     </section>
   );
@@ -224,6 +244,7 @@ function Gallery() {
         ))}
       </div>
       <p>Petikan rakaman sidang pagi dan petang oleh USIMTV.</p>
+      <FacultyHighlights />
       {index !== null && (
         <PhotoViewer
           album={archivePhotos}
@@ -393,6 +414,9 @@ export function ConvocationArchive() {
                 agama. Sijil penyertaan ini bukan kelayakan akademik untuk
                 kemasukan ke diploma atau ijazah.
               </p>
+              <a className="doc" href={sitePath('#sijil')}>
+                Lihat contoh sijil <ArrowRight size={17} />
+              </a>
             </div>
             <a className="btn" href={sitePath('#pakej-topik')}>
               Teroka pakej <ArrowRight size={18} />

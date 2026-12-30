@@ -1,3 +1,4 @@
+import { sitePath } from '../utils/sitePath';
 import { PROGRAM_INFO } from './speqsData';
 
 interface Chapter {
@@ -141,6 +142,9 @@ export const photos = [
   ['pagi-6520', 'Sesi bicara tentang al-Quran dan Sunnah'],
   ['petang-4450', 'Penyampaian sijil SPeQS pada sidang petang'],
 ] as const;
+
+export const still = (name: string, small = false) =>
+  sitePath('konvo/') + name + (small ? '-sm' : '') + '.webp';
 
 export function formatTime(total: number) {
   const pad = (n: number) => String(n).padStart(2, '0');
