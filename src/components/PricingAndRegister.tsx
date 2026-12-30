@@ -1,0 +1,208 @@
+import { useState, useRef } from 'react';
+import { Copy, MessageCircle, TriangleAlert, Check } from 'lucide-react';
+import {
+  PACKAGES,
+  ADMIN_CONTACTS,
+  PROGRAM_INFO as info,
+  type PaymentMode,
+  type PackageId,
+} from '../data/speqsData';
+import {
+  calculateFeeSummary,
+  buildRegistrationMessage,
+  buildWhatsAppUrl,
+} from '../utils/enrollment';
+import { toast } from 'sonner';
+interface Props {
+  recordedIds: PackageId[];
+  selectedPackageIds: PackageId[];
+  onTogglePackage: (id: PackageId) => void;
+  onClearSelection: () => void;
+  paymentMode: PaymentMode;
+  onPaymentModeChange: (mode: PaymentMode) => void;
+}
+export function PricingAndRegister({
+  selectedPackageIds: ids,
+  recordedIds,
+  onTogglePackage,
+  onClearSelection,
+  paymentMode,
+  onPaymentModeChange,
+}: Props) {
+  const summary = calculateFeeSummary(ids);
+  const fees = info.previousOffer;
+  const message = buildRegistrationMessage(ids, paymentMode, recordedIds);
+  const draft = useRef<HTMLTextAreaElement>(null);
+  const [preview, setPreview] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      toast.success('Mesej disalin.');
+    } catch {
+      setPreview(true);
+      requestAnimationFrame(() => {
+        draft.current?.focus();
+        draft.current?.select();
+      });
+      toast('Sila salin teks yang dipilih secara manual.');
+    }
+  }
+  return (
+    <section className="block-section tint" id="yuran-daftar">
+      <div className="wrap split">
+        <div>
+          <h2>Yuran dan pendaftaran</h2>
+          <p className="lead">
+            Berminat dengan ambilan {info.inquiryIntake}? Hubungi urus setia
+            melalui WhatsApp untuk mengesahkan tarikh kelas, yuran dan pautan
+            pendaftaran.
+          </p>
+          <details className="history">
+            <summary>
+              Rujukan yuran {fees.intake}
+              <span aria-hidden="true">+</span>
+            </summary>
+            <p>
+              Harga promosi terdahulu ialah RM{fees.single} untuk satu pakej
+              atau RM{fees.pair} untuk dua pakej. Ansuran satu pakej ialah RM
+              {fees.singleInstallment} sebanyak {info.installmentCount} kali.
+              Harga ini hanya untuk ambilan {fees.intake}.
+            </p>
+            <a
+              className="doc"
+              href="https://sites.google.com/view/speqs/pakej"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Lihat poster asal
+            </a>
+          </details>
+          <h3>Selepas mendaftar</h3>
+          <p>
+            Semak e-mel pengesahan, termasuk folder spam. Sertai kumpulan
+            WhatsApp bagi setiap pakej yang anda ambil.
+          </p>
+          <p>
+            Jika memilih ansuran, bayaran pertama termasuk dalam tiga bayaran.
+            Urus setia akan berkongsi pautan bayaran seterusnya dalam kumpulan
+            selepas minggu pertama kelas.
+          </p>
+          <a className="doc" href="#perjalanan">
+            Lihat perjalanan peserta
+          </a>
+        </div>
+        <div className="panel" id="pilihan">
+          <div className="row">
+            <h3>Pilihan anda</h3>
+            {ids.length > 0 && (
+              <button className="link" onClick={onClearSelection}>
+                Kosongkan
+              </button>
+            )}
+          </div>
+          <div className="options" role="group" aria-label="Pilihan pakej">
+            {PACKAGES.map((p) => (
+              <button
+                key={p.id}
+                aria-pressed={ids.includes(p.id)}
+                onClick={() => onTogglePackage(p.id)}
+              >
+                {p.label} {ids.includes(p.id) && <Check size={16} />}
+                <small>{p.day}</small>
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            {summary.hasSameDayOverlap && (
+              <p className="warning">
+                <TriangleAlert size={19} />
+                Kelas pada hari {summary.overlapDays.join(' dan ')} mungkin
+                bertembung. Sahkan waktu dengan urus setia.
+              </p>
+            )}
+            {ids.length > 0 && (
+              <div className="plan-recap">
+                {summary.selectedPackages.map((p) => (
+                  <small key={p.id}>
+                    {p.label} · {p.day} ·{' '}
+                    {recordedIds.includes(p.id) ? 'Rakaman' : 'Langsung'}
+                  </small>
+                ))}
+                <a className="doc" href="#jadual">
+                  Ubah jadual pilihan
+                </a>
+              </div>
+            )}
+            {summary.referencePrice !== null && paymentMode === 'penuh' && (
+              <p className="reference">
+                Rujukan {fees.intake} sahaja · RM{summary.referencePrice} untuk{' '}
+                {summary.count} pakej. Sahkan harga terkini dengan admin.
+              </p>
+            )}
+          </div>
+          <fieldset>
+            <legend>Kaedah bayaran</legend>
+            {(['penuh', 'ansuran'] as const).map((mode) => (
+              <label key={mode}>
+                <input
+                  type="radio"
+                  name="kaedah"
+                  checked={paymentMode === mode}
+                  onChange={() => onPaymentModeChange(mode)}
+                />
+                {mode === 'penuh'
+                  ? 'Penuh'
+                  : 'Ansuran (' + info.installmentCount + ' kali)'}
+              </label>
+            ))}
+          </fieldset>
+          <div className="row">
+            <button
+              className="link"
+              aria-expanded={preview}
+              onClick={() => setPreview(!preview)}
+            >
+              {preview ? 'Tutup mesej' : 'Semak mesej'}
+            </button>
+            <button className="doc" onClick={copy}>
+              <Copy size={16} /> Salin mesej
+            </button>
+          </div>
+          {preview && (
+            <textarea
+              aria-label="Mesej WhatsApp"
+              readOnly
+              value={message}
+              ref={draft}
+              rows={7}
+            />
+          )}
+          <div className="admins">
+            {ADMIN_CONTACTS.map((a) => (
+              <a
+                className="btn"
+                aria-label={'WhatsApp ' + a.name}
+                key={a.id}
+                href={buildWhatsAppUrl(
+                  a.phoneRaw,
+                  ids,
+                  paymentMode,
+                  recordedIds,
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={18} />
+                {a.name}
+              </a>
+            ))}
+          </div>
+          <small>
+            Butang ini membuka WhatsApp. Hantar mesej kepada admin untuk
+            mendapatkan pautan pendaftaran rasmi.
+          </small>
+        </div>
+      </div>
+    </section>
+  );
+}

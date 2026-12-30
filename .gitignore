@@ -1,0 +1,25 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local reviews and unused source posters
+/audit/
+/AUDIT.md
+/design-system/
+/public/images/speqs-fpqs.webp
+/public/images/speqs-lecturers-banner.jpg

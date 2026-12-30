@@ -1,0 +1,696 @@
+export type PackageId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+export type ScheduleDay = 'Sabtu' | 'Ahad';
+export type FaqCategory = 'pendaftaran' | 'kelas' | 'sijil';
+export type PaymentMode = 'penuh' | 'ansuran';
+
+export interface AdminContact {
+  id: string;
+  name: string;
+  role: string;
+  phoneRaw: string;
+  phoneDisplay: string;
+  whatsappBaseUrl: string;
+}
+
+export interface Lecturer {
+  id: string;
+  name: string;
+  expertise: string;
+  qualifications: string[];
+  subjects: string[];
+  portrait: { x: number; y: number; width: number };
+}
+
+export interface SubjectItem {
+  id: string;
+  title: string;
+  topics: string[];
+}
+
+export interface SpeqsPackage {
+  id: PackageId;
+  label: string;
+  day: ScheduleDay;
+  dayLabel: string;
+  summary: string;
+  subjects: SubjectItem[];
+}
+
+export interface TestimonialSegment {
+  text: string;
+  arabic?: boolean;
+}
+
+export interface TestimonialItem {
+  id: string;
+  packageBadge: string;
+  intakeLabel: string;
+  sourceLabel: string;
+  segments: TestimonialSegment[];
+}
+
+export interface FaqItem {
+  id: number;
+  category: FaqCategory;
+  question: string;
+  answer: string;
+}
+
+export const PROGRAM_INFO = {
+  shortName: 'SPeQS',
+  fullTitle: 'Pensijilan Pengajian Al-Quran & Sunnah (SPeQS)',
+  inquiryIntake: 'April 2027',
+  organizer: 'Fakulti Pengajian Quran dan Sunnah (FPQS)',
+  organizerArabic: 'كلية دراسات القرآن والسنة',
+  organizerEnglish: 'Faculty of Quranic and Sunnah Studies',
+  university: 'Universiti Sains Islam Malaysia (USIM)',
+  address: '71800 Nilai, Negeri Sembilan',
+  duration: '4 Bulan (16 Minggu)',
+  mode: 'Dalam Talian (Online)',
+  audience: 'Masyarakat awam, penjawat awam dan pesara kerajaan',
+  regions: ['Malaysia', 'Brunei', 'Singapura', 'Indonesia'],
+  // Archived FPQS poster at https://sites.google.com/view/speqs/pakej
+  previousOffer: {
+    intake: 'April 2026',
+    single: 450,
+    pair: 850,
+    singleInstallment: 150,
+  },
+  installmentCount: 3,
+  officialLinks: {
+    syllabusDoc: 'https://bit.ly/4fLduv8TOPIKDALAMSUBJEKSPEQS',
+    faqDoc: 'https://bit.ly/3JooSRxSOALANLAZIMBERKAITANSPEQS',
+    convocationYoutubeId: 'qaTU4lRf1Dg',
+    convocationYoutubeUrl: 'https://www.youtube.com/watch?v=qaTU4lRf1Dg',
+    convocationTitle:
+      'Montaj Majlis Konvokesyen Pensijilan Pengajian Quran Sunnah (SPEQS) 2025',
+  },
+} as const;
+
+export const ADMIN_CONTACTS: AdminContact[] = [
+  {
+    id: 'hakim',
+    name: 'Ustaz Hakim',
+    role: 'Urus Setia Admin SPeQS',
+    phoneRaw: '601129919471',
+    phoneDisplay: '+6011-2991 9471',
+    whatsappBaseUrl: 'https://wa.me/601129919471',
+  },
+  {
+    id: 'fatiha',
+    name: 'Cik Fatiha',
+    role: 'Urus Setia Admin SPeQS',
+    phoneRaw: '60136291569',
+    phoneDisplay: '+6013-629 1569',
+    whatsappBaseUrl: 'https://wa.me/60136291569',
+  },
+];
+
+// Academic fields and degrees from the FPQS staff directory. The links
+// below point to related subjects, not teaching assignments.
+export const FACULTY_DIRECTORY = 'https://fpqs.usim.edu.my/kepakaran/';
+export const LECTURERS: Lecturer[] = [
+  {
+    id: 'ahmad-sanusi',
+    name: 'Prof. Madya Dr. Ahmad Sanusi Azmi',
+    expertise: 'Sirah Nabawiyyah, hadis dan orientalisme',
+    qualifications: [
+      'PhD Teologi (Sirah), University of Birmingham',
+      'Sarjana Hadis, UIAM',
+      'Sarjana Muda Hadis, Universiti Al-Azhar',
+    ],
+    subjects: ['c-sirah', 'c-orientalis'],
+    portrait: { x: 659, y: 237, width: 282 },
+  },
+  {
+    id: 'muhammad-arif',
+    name: 'Prof. Madya Dr. Muhammad Arif Musa',
+    expertise: 'Al-Quran, hadis dan perbandingan agama',
+    qualifications: [
+      'PhD, USIM',
+      'Sarjana, King Saud University',
+      'Sarjana Muda dengan Kepujian, Madinah',
+    ],
+    subjects: ['a-ulum-quran', 'b-hadith-tematik'],
+    portrait: { x: 383, y: 279, width: 244 },
+  },
+  {
+    id: 'shamsul-hakim',
+    name: 'Dr. Mohd Shamsul Hakim Abd Samad',
+    expertise: 'Tafsir, tajwid dan qiraat',
+    qualifications: [
+      'PhD Pengajian al-Quran, Universiti Malaya',
+      'Sarjana Usuluddin (Tafsir), Universiti Malaya',
+      'Sarjana Muda al-Quran dan Pengajian Islam, Universiti Islam Madinah',
+    ],
+    subjects: ['b-tafsir', 'b-tajwid-lanjutan'],
+    portrait: { x: 963, y: 280, width: 260 },
+  },
+  {
+    id: 'sobri-ellias',
+    name: 'Dr. Mohd Sobri Ellias',
+    expertise: 'Tafsir al-Quran dan psikospiritual',
+    qualifications: [
+      'PhD Usuluddin, Universiti Malaya',
+      'Sarjana Pengajian Islam, UKM',
+      'Sarjana Muda Usuluddin, Universiti Malaya',
+    ],
+    subjects: ['d-tazkiyah', 'e-tadabbur'],
+    portrait: { x: 100, y: 307, width: 236 },
+  },
+  {
+    id: 'anuar-hasin',
+    name: 'Dr. Anuar Hasin',
+    expertise: 'Tarannum, tajwid dan qiraat',
+    qualifications: [
+      'PhD Pengajian al-Quran dan Sunnah, Universiti Malaya',
+      'Sarjana Muda Siasah Syariyyah, Universiti Malaya',
+    ],
+    subjects: ['a-tajwid', 'd-qiraat-intro'],
+    portrait: { x: 1260, y: 303, width: 222 },
+  },
+];
+
+export const PACKAGES: SpeqsPackage[] = [
+  {
+    id: 'A',
+    label: 'Pakej A',
+    day: 'Sabtu',
+    dayLabel: 'Setiap Hari Sabtu',
+    summary: 'Asas tajwid, ilmu al-Quran dan ilmu hadis.',
+    subjects: [
+      {
+        id: 'a-tajwid',
+        title: 'Asas Tajwid',
+        topics: [
+          'Pengenalan Ilmu Tajwid',
+          'Al-Isti’azah dan Basmalah',
+          'Makhraj Huruf',
+          'Sifat Huruf',
+          'Nun Sakinah dan Tanwin',
+          'Mim Sakinah',
+          'Hukum Mad dan Jenis-Jenisnya',
+        ],
+      },
+      {
+        id: 'a-ulum-quran',
+        title: 'Ulum al-Quran',
+        topics: [
+          'Pengenalan Ulum Quran',
+          'Nuzul al-Quran',
+          'Wahyu',
+          'Pengumpulan Quran',
+          'Ayat dan Susunan Quran',
+          'Ayat Pertama dan Terakhir Diturunkan',
+          'Nasakh Mansukh',
+          'Asbab al-Nuzul',
+          'al-Makki dan al-Madani',
+          'Penurunan al-Quran dengan Tujuh Huruf',
+        ],
+      },
+      {
+        id: 'a-ulum-hadith',
+        title: 'Ulum al-Hadith',
+        topics: [
+          'Pengenalan Ulum Hadith',
+          'Sejarah dan Perkembangan Ilmu Hadith',
+          'Hubungan Hadith dengan al-Quran',
+          'istilah-istilah Ilmu Hadith',
+          'Hadith Maqbul (yang diterima)',
+          'Hadith Daif (Sanad Tidak Bersambung)',
+          'Hadith Daif (Kecacatan Perawi)',
+          'Hadith Mawdu’',
+          'Ilmu Berkaitan Matan',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'B',
+    label: 'Pakej B',
+    day: 'Ahad',
+    dayLabel: 'Setiap Hari Ahad',
+    summary: 'Tajwid lanjutan, metodologi tafsir, takhrij dan hadis tematik.',
+    subjects: [
+      {
+        id: 'b-tajwid-lanjutan',
+        title: 'Tajwid Lanjutan',
+        topics: [
+          'Hukum Mad Lazim',
+          'Al-Tafkhim dan Al-Tarqiq',
+          'Hukum Idgham',
+          'Hukum Waqaf dan Ibtida’',
+          'Bacaan Khusus Riwayat Hafs daripada Asim Toriq Syatibiyyah',
+        ],
+      },
+      {
+        id: 'b-tafsir',
+        title: 'Tafsir Al-Quran',
+        topics: [
+          'Pengertian Ilmu Tafsir dan Ta’wil',
+          'Penterjemahan dan Pentafsiran',
+          'Sejarah Perkembangan Ilmu Tafsir',
+          'Metodologi Tafsir',
+          "Karya dan Tokoh Tafsir bi al-Ma'thur",
+          "Karya dan Tokoh Tafsir bi al-Ra'y",
+          'Karya dan Tokoh Tafsir Era Moden',
+          'Tafsir Basmalah',
+          'Tafsir Surah al-Fatihah',
+          'Tafsir Ayat al-Kursi',
+        ],
+      },
+      {
+        id: 'b-takhrij',
+        title: 'Asas Takhrij Hadith',
+        topics: [
+          'Pengenalan Ilmu Takhrij Hadis',
+          'Sejarah Takhrij Hadis (Zaman Rasulullah, Sahabat, Tabiin)',
+          "Kategori-Kategori Kitab Hadis (al-musnad, al-jami', al-sunan, al-muwatta', al-musannaf)",
+          'Takhrij Hadis: Zaman ICT',
+          'Merujuk Hukum dan Status Hadith',
+        ],
+      },
+      {
+        id: 'b-hadith-tematik',
+        title: 'Hadith Tematik',
+        topics: [
+          'Kefahaman Hadith Melalui Pendekatan Tematik',
+          'Hadith berkaitan Sabar',
+          'Khusyuk dalam Solat',
+          'Kesatuan Umat',
+          'Empat Golongan yang Masuk Syurga',
+          'Jihad dan Mujahadah',
+          'Hak Sesama Muslim',
+          'Alam Kubur',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'C',
+    label: 'Pakej C',
+    day: 'Sabtu',
+    dayLabel: 'Setiap Hari Sabtu',
+    summary:
+      'Kemukjizatan al-Quran, sanggahan orientalis, sirah dan sumber hukum.',
+    subjects: [
+      {
+        id: 'c-ijaz',
+        title: 'I’jaz al-Quran (Mukjizat Quran)',
+        topics: [
+          'Pengenalan Tentang Konsep I’jaz',
+          'Sejarah dan Perkembangan Ilmu I’jaz dan Perkembangannya',
+          'I’jaz al-Quran Bayani',
+          'I’jaz al-Quran Tasyri’',
+          'I’jaz al-Quran Ghaibiyah',
+          'I’jaz al-Quran Ilmi',
+        ],
+      },
+      {
+        id: 'c-orientalis',
+        title: 'Menjawab Kritikan Orientalis Terhadap al-Quran dan Sunnah',
+        topics: [
+          'Pengenalan Kepada Orientalis',
+          'Kemunculan Kritikan Terhadap Quran dan Sunnah',
+          'Sikap Orientalis Terhadap Al-Quran',
+          'Sikap Orientalis Terhadap Keaslian Al-Quran',
+          'Sikap Orientalis Terhadap Bahasa Al-Quran',
+          'Sikap Orientalis Terhadap Nabi Muhammad SAW',
+          'Sikap Orientalis Terhadap Hadis',
+        ],
+      },
+      {
+        id: 'c-sirah',
+        title: 'Tadabbur Sirah',
+        topics: [
+          'Pengenalan Sirah Rasul',
+          'Maulid Rasul',
+          'Dakwah di Mekah dan Hijrah',
+          'Hijrah ke Habsyah',
+          'Hijrah ke Madinah',
+          'Era Selepas Peperangan Badar',
+          'Syama’il Muhammadiyyah',
+        ],
+      },
+      {
+        id: 'c-sumber-hukum',
+        title: 'Pengantar Sumber Hukum Syarak',
+        topics: [
+          'Quran sebagai Sumber Hukum',
+          'Sunnah sebagai Sumber Hukum',
+          'Ijmak',
+          'Qiyas',
+          'Maslahah Mursalah',
+          'Istihsan',
+          'Istishab',
+          'Sadd Zari’ah',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'D',
+    label: 'Pakej D',
+    day: 'Ahad',
+    dayLabel: 'Setiap Hari Ahad',
+    summary:
+      'Ayat hukum, hadis akhir zaman, tazkiyah jiwa dan pengenalan qiraat.',
+    subjects: [
+      {
+        id: 'd-ahkam',
+        title: 'Tafsir Ayat Ahkam (Tafsir Ayat-ayat Hukum)',
+        topics: [
+          'Pengenalan Tafsir Ayat-Ayat Hukum',
+          'Makanan yang Halal dan Haram',
+          'Adab Memasuki Rumah Orang',
+          'Menangani Perselisihan antara Suami dan Isteri',
+          'Iddah (cerai & mati)',
+          'Etika Interaksi Sosial antara Lelaki dan Perempuan',
+          'Hukuman Zina',
+          'Hukuman Jenayah Mencuri',
+        ],
+      },
+      {
+        id: 'd-fitan',
+        title: 'Hadith Fitan (Hadis tentang peristiwa Akhir zaman)',
+        topics: [
+          'Pengenalan Hadis Fitan',
+          'Fitnah Dajjal',
+          'Dukhan dan Dabbah',
+          'Matahari Terbit dari Arah Barat',
+          'Turunnya Nabi Isa',
+          'Yakjuj dan Makjuj',
+          'Tanda Peralihan Menuju Akhir Zaman',
+          'Tanda Sosial dan Kosmik Menjelang Akhir Zaman',
+        ],
+      },
+      {
+        id: 'd-tazkiyah',
+        title:
+          'Quran dan Hadis dalam Tazkiyah Nafs (Quran dan Hadis dalam penyucian jiwa)',
+        topics: [
+          'Pengenalan Tazkiyah al-Nafs',
+          'Hati: Pusat Kawalan Jiwa dan Akhlak',
+          'Halangan Tazkiyah',
+          'Tanda Jiwa yang Sakit dan Cara Mengenalinya',
+          'Kaedah Tazkiyah Al-Nafs',
+          'Membangunkan Cinta kepada Allah dan Rasul',
+          'Amalan Harian yang Menyuburkan Jiwa',
+          'Jejak Jiwa Para Pewaris Nur dalam Menyucikan Jiwa',
+        ],
+      },
+      {
+        id: 'd-qiraat-intro',
+        title: 'Pengenalan Ilmu Qiraat',
+        topics: [
+          'Pengenalan Ilmu Qiraat',
+          'Sejarah Perkembangan Ilmu Qiraat',
+          'Jenis-Jenis Qiraat dan Hukum Membacanya',
+          'Riwayat Syatibiyyah, Durrah dan Toyyibah',
+          'Imam Nafi’ dan Usul Bacaannya',
+          'Imam Ibn Kathir dan Usul Bacaannya',
+          'Imam Abu Amr dan Usul Bacaannya',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'E',
+    label: 'Pakej E',
+    day: 'Sabtu',
+    dayLabel: 'Setiap Hari Sabtu',
+    summary: 'Tadabbur kisah Al-Quran, qiraat lanjutan, sains dan isu semasa.',
+    subjects: [
+      {
+        id: 'e-tadabbur',
+        title: 'Asas Tadabbur al-Quran',
+        topics: [
+          'Al Quran dan Seni Menyentuh Hati',
+          'Kisah-Kisah Al Quran dan Hikmah di Sebalik Penurunannya dalam Al Quran',
+          'Disiplin dalam Pengambilan Kisah Kisah dalam al Quran',
+          'Israiliyyat dalam Kisah Kisah Al Quran',
+          'Pengenalan Sebahagian Kisah Al Quran',
+          'Kisah Nabi Musa AS dengan Dua Wanita Madyan',
+          "Kisah Nabi Sulaiman dengan Ratu Saba'",
+          'Kisah Nabi Yusuf',
+          'Kisah Nabi Ibrahim',
+        ],
+      },
+      {
+        id: 'e-qiraat-lanjutan',
+        title: 'Ilmu Qiraat Lanjutan',
+        topics: [
+          'Imam Ibn ‘Amir dan Usul Bacaannya',
+          'Imam Hamzah dan Usul Bacaannya',
+          'Imam Kisaie dan Usul Bacaannya',
+          'Imam Abu Jaafar dan Usul Bacaannya',
+          'Imam Ya’qub dan Usul Bacaannya',
+          'Imam Kholaf dan Usul Bacaannya',
+        ],
+      },
+      {
+        id: 'e-sains',
+        title: 'Hadith dan Penemuan Sains',
+        topics: [
+          'Pengenalan Kajian Hadis dan Sains',
+          'Hadis Tentang Penciptaan Alam Semesta',
+          'Hadis Tentang Kesihatan dan Perubatan',
+          'Sihat Mental dengan Panduan Rasulullah',
+          'Hadis Tentang Sumber Makanan dan Ekosistem',
+          'Hadis tentang Fenomena Alam',
+        ],
+      },
+      {
+        id: 'e-isu-semasa',
+        title: 'Hadith dan Isu Semasa',
+        topics: [
+          'Hadis Dan Relevansinya Di Era Ict',
+          'Hadis Dan Keprihatinan Terhadap Isu Global',
+          'Hadis Dan Peranan Dalam Mempertahankan Prinsip Kenegaraan',
+          'Hadis Dan Keprihatinan Dalam Menyantuni Golongan Rentan',
+          'Hadis Dan Pembelaan Terhadap Hak Wanita',
+          'Hadis Dan Keprihatinan Terhadap Warga Emas',
+          'Hadis Dan Penjelasan Terhadap Salah Faham Isu-Isu Kontemporari',
+          'Hadis Dan Sanggahan Terhadap Kritikan Moden Di Nusantara',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'F',
+    label: 'Pakej F',
+    day: 'Ahad',
+    dayLabel: 'Setiap Hari Ahad',
+    summary:
+      'Amal rutin mukmin, hadis kekeluargaan, fiqh sirah dan rasm mushaf.',
+    subjects: [
+      {
+        id: 'f-amal-rutin',
+        title: 'Amal Rutin Mukmin',
+        topics: [
+          'Awal Pagi Waktu Keberkatan',
+          'Waktu Dhuha: Produktiviti dan Tanggungjawab Seharian',
+          'Waktu Zuhur: Titik Keseimbangan dan Kejernihan Minda',
+          'Manfaat Waktu Asar: Tenang dan Konsistensi Amalan',
+          'Cahaya Maghrib: Mengisi Waktu Petang dengan Keberkatan',
+          'Rehat Jiwa: Isyak dan Persediaan Tidur Berkualiti',
+          'Sinkronisasi Hidup: Menjadikan Masa Sebagai Aset Kehidupan',
+        ],
+      },
+      {
+        id: 'f-keluarga',
+        title: 'Hadith Kekeluargaan',
+        topics: [
+          'Kepentingan Perkahwinan dalam Islam',
+          'Tanggungjawab Suami dan Isteri',
+          'Hak Anak',
+          'Tanggungjawab Anak',
+          'Hubungan Ibu Bapa dan Anak',
+          'Pendidikan Anak dalam Islam',
+          'Kepentingan Agama dalam Pendidikan Anak-Anak',
+          'Menjemput Rezeki & Tawakkal Kepada Allah',
+        ],
+      },
+      {
+        id: 'f-fiqh-sirah',
+        title: 'Fiqh Sirah',
+        topics: [
+          'Pengenalan Fiqh Sirah',
+          'Maulid Nabi SAW hingga Usia Nabi SAW 25 Tahun',
+          'Rumah Tangga Nabi SAW hingga Penurunan Wahyu',
+          'Peringkat Dakwah Secara Terangan hingga Hijrah ke Habsyah',
+          'Hijrah ke Madinah dan Pembentukan Sebuah Negara',
+          'Perang-Perang Utama dalam Sirah',
+          'Perdamaian Hudaibiyah dan Perutusan Nabi kepada Raja-Raja',
+          'Tahun Ketibaan Kabilah ke Madinah',
+          'Haji Perpisahan dan Kewafatan Nabi',
+        ],
+      },
+      {
+        id: 'f-rasm',
+        title: 'Rasm, Dabt, Fawasil',
+        topics: [
+          'Sejarah Penulisan al-Quran',
+          'Rasm Uthmani, Hukum dan Ciri-cirinya (Hazaf dan Ziyadah)',
+          'Penulisan Hamzah',
+          'Al-Ibdal',
+          'Al-Fasl & Al-Wasl',
+          'Ma Fihi Qiraatan',
+          'Pengenalan Dabt',
+          'Nuqat Al-I’jam Dan Tanda-Tanda Dabt',
+          'Fawasil al-Quran',
+          'Rasm Dan Dabt Dalam Cetakan Mushaf Semasa',
+        ],
+      },
+    ],
+  },
+];
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 't1',
+    packageBadge: 'Pakej A, B, C & D',
+    intakeLabel: 'Peserta SPeQS Ambilan April 2025',
+    sourceLabel: 'Kumpulan WhatsApp Pakej D SPeQS 2025',
+    segments: [
+      { text: 'أجمعين', arabic: true },
+      {
+        text: ' — Alhamdulillah, sangat bersyukur kepada Allah SWT yang telah melimpahkan kurniaan rahmat-Nya atas kejayaan menghabiskan pembelajaran SPeQS anjuran USIM. Kesyukuran yang tidak terhingga atas kesungguhan tunjuk ajar daripada para Dr dan asatizah dalam menyampaikan ilmu buat diri saya khususnya. Tidak lupa juga rakan sepengajian semua yang sangat aktif dalam mengemukakan soalan serta jawapan daripada pensyarah yang sangat memberi manfaat. Walaupun kita tidak bersua muka sepanjang pengajian ini, diharap semoga kita bersama-sama di syurga Allah SWT nanti, insya-Allah.',
+      },
+    ],
+  },
+  {
+    id: 't2',
+    packageBadge: 'Pakej B',
+    intakeLabel: 'Peserta SPeQS Ambilan April 2025',
+    sourceLabel: 'Kumpulan WhatsApp Pakej B SPeQS 2025',
+    segments: [
+      {
+        text: 'Alhamdulillah, pertamanya saya mengucapkan ribuan terima kasih kepada pensyarah-pensyarah yang berpengalaman dan mahir di bidang masing-masing. Sudah tentu saya dapat menikmati ilmu-ilmu Quran dan Sunnah. Semoga saya dapat mengikuti kursus ilmu di masa akan datang. Wassalam.',
+      },
+    ],
+  },
+  {
+    id: 't3',
+    packageBadge: 'Pakej B',
+    intakeLabel: 'Peserta SPeQS Ambilan April 2025',
+    sourceLabel: 'Kumpulan WhatsApp Pakej B SPeQS 2025',
+    segments: [
+      {
+        text: 'Masya-Allah alhamdulillah, terima kasih kepada pihak Fakulti Pengajian Quran dan Sunnah, USIM yang bertungkus lumus menjayakan majlis ilmu seperti ini. Sanggup meluangkan masa dan tenaga semata-mata nak beri kami ilmu dengan harga yang berpatutan — ',
+      },
+      { text: 'إن هذا لرزقنا ما له من نفاد', arabic: true },
+      {
+        text: '. Walaupun saya kadang-kadang terlepas kelas kerana komitmen, tetapi alhamdulillah rakaman banyak membantu. Akhir kalam, terima kasih kepada sahabat jauh saya Kak Norazizah dari Sarawak yang menggesa saya untuk belajar di sini. Alhamdulillah dengan izin Allah dapat saya bersama-sama kalian mencari ilmu yang bermanfaat untuk disebarkan.',
+      },
+    ],
+  },
+  {
+    id: 't4',
+    packageBadge: 'Pakej D',
+    intakeLabel: 'Peserta SPeQS Ambilan April 2025',
+    sourceLabel: 'Kumpulan WhatsApp Pakej D SPeQS 2025',
+    segments: [
+      {
+        text: 'Saya ingin merakamkan ucapan terima kasih kepada FPQS kerana telah menganjurkan Program SPeQS secara dalam talian. Ia memberi peluang kepada pencari ilmu untuk mengikuti program walaupun berada jauh dari USIM. Topik-topik yang diajar juga amat bermanfaat kepada peserta. Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama. Bagi saya, ia ada peningkatan berbanding sesi lepas.',
+      },
+    ],
+  },
+];
+
+export const FAQS: FaqItem[] = [
+  {
+    id: 1,
+    category: 'pendaftaran',
+    question:
+      'Saya sudah membuat pendaftaran. Adakah terdapat pengesahan yang saya sudah daftar?',
+    answer:
+      'Para peserta boleh rujuk emel masing-masing untuk melihat pengesahan pendaftaran. Peserta juga perlu melihat pengesahan di bahagian lain selain mesej emel utama seperti ‘spam’ dan ‘junk’.',
+  },
+  {
+    id: 2,
+    category: 'kelas',
+    question:
+      'Saya mahu beli lebih dari satu pakej. Tapi ada pakej-pakej yang bertembung waktu kelasnya. Bagaimana saya nak ikuti kelas-kelas yang bertembung itu?',
+    answer:
+      'Anda akan mengikuti salah satu kelas secara langsung manakala satu lagi secara rakaman.',
+  },
+  {
+    id: 3,
+    category: 'pendaftaran',
+    question: 'Berapa kali bayaran secara ansuran?',
+    answer: '3 kali bayaran ansuran termasuk bayaran pertama.',
+  },
+  {
+    id: 4,
+    category: 'pendaftaran',
+    question:
+      'Saya pilih untuk buat bayaran secara ansuran. Bilakah saya perlu buat bayaran seterusnya dan adakah saya perlu bayar melalui link yang sama?',
+    answer:
+      'Peserta perlu membuat pembayaran seterusnya melalui link yang lain. Admin akan berikan link lain bagi pembayaran seterusnya di group pakej selepas sahaja minggu pertama kelas bermula.',
+  },
+  {
+    id: 5,
+    category: 'kelas',
+    question: 'Adakah disediakan nota kelas?',
+    answer:
+      'Nota akan disediakan dalam bentuk PDF dan buku bagi setiap subjek akan dijual. Makluman akan dimaklumkan dalam group nanti.',
+  },
+  {
+    id: 6,
+    category: 'kelas',
+    question: 'Adakah terdapat peperiksaan/penilaian khas dalam program ini?',
+    answer:
+      'Tiada. Hanya ada latihan pengukuhan saja sebagai aktiviti tambahan.',
+  },
+  {
+    id: 7,
+    category: 'kelas',
+    question: 'Adakah disediakan rakaman kelas?',
+    answer: 'Ya, rakaman disediakan.',
+  },
+  {
+    id: 8,
+    category: 'kelas',
+    question: 'Adakah terdapat minimum kehadiran ke kelas diperlukan?',
+    answer:
+      'Tiada. Peserta boleh hadir tanpa terikat dengan apa-apa syarat. Diharapkan peserta dapat memberikan komitmen sepanjang kelas.',
+  },
+  {
+    id: 9,
+    category: 'kelas',
+    question:
+      'Bolehkah saya sertai pakej lain terus tanpa sertai Pakej A (peringkat asas)?',
+    answer:
+      'Boleh. Yang penting peserta sudah ada asas yang baik tentang subjek dalam pakej lain.',
+  },
+  {
+    id: 10,
+    category: 'sijil',
+    question:
+      'Adakah sijil program boleh melayakkan saya untuk sambung ke peringkat pendidikan lebih tinggi seperti diploma, ijazah sarjana muda dan lain-lain?',
+    answer:
+      'Program ini bukan program menyambung pendidikan ke peringkat tinggi seperti diploma dan lain-lain yang memerlukan pengiktirafan Malaysian Qualification Agency (MQA) tetapi program ini hanya program sepanjang hayat untuk menambahkan ilmu pengetahuan. Namun sijil program ini boleh dijadikan dokumen sokongan bagi mana-mana permohonan yang dibuat seperti permohonan tauliah mengajar agama.',
+  },
+  {
+    id: 11,
+    category: 'pendaftaran',
+    question:
+      'Apakah syarat kelayakan seperti taraf pendidikan, had umur untuk sertai program ini?',
+    answer:
+      'Tiada apa-apa syarat kelayakan yang ditetapkan. Program terbuka kepada semua golongan.',
+  },
+  {
+    id: 12,
+    category: 'sijil',
+    question:
+      'Ada majlis konvokesyen ke? Kalau ada, kena buat bayaran tambahan ke?',
+    answer:
+      'Majlis konvokesyen khas akan diadakan selepas selesai program SPEQS ini. Tiada bayaran tambahan dikenakan kerana bayaran majlis konvokesyen sudah termasuk dalam yuran program. Urusetia akan maklumkan secara terperinci mengenai majlis konvokesyen dalam group whatsapp nanti.',
+  },
+];
+
+export const TOTAL_SUBJECT_COUNT = PACKAGES.reduce(
+  (acc, pkg) => acc + pkg.subjects.length,
+  0,
+);

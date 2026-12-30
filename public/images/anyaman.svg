@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" fill="none" stroke="#c29952" stroke-width="1.25" stroke-linejoin="round">
+ <defs>
+  <path id="leaf" d="M72 0 93.1 21.1 81.4 49.4 72 40 62.6 49.4 50.9 21.1Z"/>
+  <g id="quarter"><use href="#leaf"/><use href="#leaf" transform="rotate(45 72 72)"/></g>
+ </defs>
+ <use href="#quarter"/><use href="#quarter" transform="rotate(90 72 72)"/><use href="#quarter" transform="rotate(180 72 72)"/><use href="#quarter" transform="rotate(270 72 72)"/>
+ <path d="M72 40 81.4 49.4H94.6V62.6L104 72 94.6 81.4V94.6H81.4L72 104 62.6 94.6H49.4V81.4L40 72 49.4 62.6V49.4H62.6Z"/>
+ <path d="M0 0 21.1 21.1H50.9M21.1 21.1V50.9M144 0 122.9 21.1H93.1M122.9 21.1V50.9M0 144 21.1 122.9H50.9M21.1 122.9V93.1M144 144 122.9 122.9H93.1M122.9 122.9V93.1"/>
+</svg>

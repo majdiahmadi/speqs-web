@@ -1,0 +1,159 @@
+import { useEffect, useState } from 'react';
+
+import { AboutAndBenefits } from './components/AboutAndBenefits';
+import { CurriculumSection } from './components/CurriculumSection';
+import { FaqSection } from './components/FaqSection';
+import { FloatingSelectionBar } from './components/FloatingSelectionBar';
+import { Footer } from './components/Footer';
+import { HeroSection } from './components/HeroSection';
+import { LecturersSection } from './components/LecturersSection';
+import { Navbar } from './components/Navbar';
+import { OfflineBanner } from './components/OfflineBanner';
+import { PricingAndRegister } from './components/PricingAndRegister';
+import { Testimonials } from './components/Testimonials';
+import { Convocation } from './components/Convocation';
+import { type PackageId, type PaymentMode } from './data/speqsData';
+import { normalizePlan, toggleCourse, toggleMode } from './utils/planner';
+import { StudentJourney } from './components/StudentJourney';
+import {
+  SELECTION_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  loadSelection,
+  loadTheme,
+  parseStoredSelection,
+  parseStoredTheme,
+  saveSelection,
+  saveTheme,
+  type ThemeMode,
+} from './utils/storage';
+
+export default function App() {
+  const [initial] = useState(loadSelection);
+  const [plan, setPlan] = useState(() =>
+    normalizePlan(initial.packageIds, initial.recordedIds),
+  );
+  const { packageIds: selectedPackageIds, recordedIds } = plan;
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(
+    initial.paymentMode,
+  );
+  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [isPricingInView, setIsPricingInView] = useState(false);
+
+  // The first fragment navigation can run before React mounts the target.
+  useEffect(() => {
+    const hash = location.hash;
+    if (!hash || hash.startsWith('#subjek-') || window.scrollY > 0) return;
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      if (!cancelled && location.hash === hash && !window.scrollY) {
+        document
+          .getElementById(hash.slice(1))
+          ?.scrollIntoView({ behavior: 'instant' });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useEffect(() => {
+    saveSelection(selectedPackageIds, paymentMode, recordedIds);
+  }, [selectedPackageIds, paymentMode, recordedIds]);
+
+  useEffect(() => {
+    saveTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.key === SELECTION_STORAGE_KEY) {
+        const next = parseStoredSelection(event.newValue);
+        setPlan(normalizePlan(next.packageIds, next.recordedIds));
+        setPaymentMode(next.paymentMode);
+      } else if (event.key === THEME_STORAGE_KEY) {
+        const nextTheme = parseStoredTheme(event.newValue);
+        if (nextTheme) {
+          setTheme(nextTheme);
+        }
+      }
+    }
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  useEffect(() => {
+    const pricingEl = document.getElementById('yuran-daftar');
+    if (!pricingEl || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsPricingInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(pricingEl);
+    return () => observer.disconnect();
+  }, []);
+
+  function handleTogglePackage(id: PackageId) {
+    setPlan((prev) => toggleCourse(prev, id));
+  }
+
+  function handleClearSelection() {
+    setPlan(normalizePlan([]));
+    setPaymentMode('penuh');
+  }
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
+
+  return (
+    <div className={selectedPackageIds.length ? 'has-picks' : undefined}>
+      <Navbar
+        selectedCount={selectedPackageIds.length}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+      />
+      <OfflineBanner />
+      <div className="sr-only" role="status">
+        {selectedPackageIds.length
+          ? 'Pilihan pakej ' + selectedPackageIds.join(', ')
+          : 'Tiada pakej dipilih'}
+      </div>
+
+      <main id="kandungan-utama" tabIndex={-1}>
+        <HeroSection />
+
+        <AboutAndBenefits />
+        <LecturersSection />
+        <CurriculumSection
+          plan={plan}
+          onApply={setPlan}
+          onToggleMode={(id) => setPlan((prev) => toggleMode(prev, id))}
+          onTogglePackage={handleTogglePackage}
+        />
+        <StudentJourney />
+        <Convocation />
+        <Testimonials />
+        <PricingAndRegister
+          recordedIds={recordedIds}
+          selectedPackageIds={selectedPackageIds}
+          onTogglePackage={handleTogglePackage}
+          onClearSelection={handleClearSelection}
+          paymentMode={paymentMode}
+          onPaymentModeChange={setPaymentMode}
+        />
+
+        <FaqSection />
+      </main>
+
+      <Footer />
+
+      <FloatingSelectionBar
+        selectedPackageIds={selectedPackageIds}
+        isVisible={!isPricingInView}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,406 @@
+import { sitePath } from '../utils/sitePath';
+import { ReadingControl } from './ReadingControl';
+import { PhotoViewer } from './PhotoViewer';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  ExternalLink,
+  Maximize2,
+  Moon,
+  Play,
+  Sun,
+  X,
+} from 'lucide-react';
+import {
+  formatTime,
+  photos,
+  readRecording,
+  recordings,
+  type Recording,
+} from '../data/convocation';
+import { loadTheme, saveTheme } from '../utils/storage';
+import { Brand } from './Navbar';
+import { Footer } from './Footer';
+import { OfflineBanner } from './OfflineBanner';
+
+const still = (name: string, small = false) =>
+  sitePath('konvo/') + name + (small ? '-sm' : '') + '.webp';
+const watchUrl = (id: string, at = 0) =>
+  'https://www.youtube.com/watch?v=' + id + (at ? '&t=' + at + 's' : '');
+const date = '19 Disember 2026';
+function Player({
+  recording,
+  at = 0,
+  poster,
+  start = false,
+  home = false,
+}: {
+  recording: Recording;
+  at?: number;
+  poster: string;
+  start?: boolean;
+  home?: boolean;
+}) {
+  const [playing, setPlaying] = useState(start);
+  const [failed, setFailed] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const { youtube, label, duration } = recording;
+  const title =
+    label + ' · Konvokesyen SPeQS' + (at ? ' · ' + formatTime(at) : '');
+  const [offline, setOffline] = useState(
+    start && !!youtube && !navigator.onLine,
+  );
+  const url = watchUrl(youtube ?? '', at);
+  if (youtube && recording.chapters.length)
+    return (
+      <div className="cinema">
+        <div className="screen">
+          <a target="_blank" rel="noreferrer" href={url}>
+            <span className="sr-only">Tonton di YouTube </span>
+            <img src={still(poster)} alt="" width="1280" height="720" />
+            <span className="play-mark">
+              <Play size={24} fill="currentColor" />
+            </span>
+            <span className="film-label">
+              {label}
+              <small>{at ? formatTime(at) : duration}</small>
+            </span>
+          </a>
+        </div>
+        <div className="film-tools">
+          <a
+            className="doc"
+            href={watchUrl(youtube)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Rakaman penuh di YouTube <ExternalLink size={15} />
+          </a>
+          <a className="doc" href="#bab">
+            Pilih bab <ChevronRight size={16} />
+          </a>
+        </div>
+      </div>
+    );
+  function stop() {
+    setPlaying(false);
+    setFailed(false);
+    setOffline(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+  return (
+    <div className="cinema">
+      <div className="screen">
+        {!playing || offline || failed ? (
+          <button
+            ref={trigger}
+            onClick={() => {
+              setOffline(!!youtube && !navigator.onLine);
+              setFailed(false);
+              setPlaying(true);
+            }}
+          >
+            <span className="sr-only">Mainkan </span>
+            <img
+              loading={home ? 'lazy' : 'eager'}
+              src={still(poster)}
+              alt=""
+              width="1280"
+              height="720"
+            />
+            <span className="play-mark">
+              <Play size={24} fill="currentColor" />
+            </span>
+            <span className="film-label">
+              {label}
+              <small>{at ? 'Dari ' + formatTime(at) : duration}</small>
+            </span>
+          </button>
+        ) : youtube ? (
+          <iframe
+            src={
+              'https://www.youtube-nocookie.com/embed/' +
+              youtube +
+              '?autoplay=1&rel=0&playsinline=1&start=' +
+              at
+            }
+            title={title}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video
+            controls
+            autoPlay
+            playsInline
+            aria-label={title}
+            poster={still(poster)}
+            src={sitePath('konvo/sorotan-2026.mp4')}
+            onError={() => setFailed(true)}
+          >
+            <track
+              kind="captions"
+              srcLang="ms"
+              label="Bahasa Melayu"
+              src={sitePath('konvo/sorotan.vtt')}
+            />
+          </video>
+        )}
+      </div>
+      {(youtube || playing) && (
+        <div className="film-tools">
+          {youtube && (
+            <a className="doc" href={url} target="_blank" rel="noreferrer">
+              Tonton di YouTube <ExternalLink size={15} />
+            </a>
+          )}
+          {playing && (
+            <button className="doc" onClick={stop}>
+              <X size={17} />
+              Tutup video
+            </button>
+          )}
+        </div>
+      )}
+      {(offline || failed) && (
+        <p role="alert">
+          Video tidak dapat dimuatkan. Semak sambungan internet dan cuba lagi.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Convocation() {
+  return (
+    <section className="block-section" id="konvokesyen">
+      <div className="wrap split ceremony">
+        <div>
+          <span className="film-date">Konvokesyen SPeQS · 2026</span>
+          <h2>Raikan kejayaan anda bersama USIM</h2>
+          <p className="lead">
+            Dari kelas dalam talian ke pentas konvokesyen. Saksikan detik
+            peserta menerima sijil penyertaan bersama keluarga dan warga FPQS.
+          </p>
+          <a className="doc" href={sitePath('konvokesyen/')}>
+            Rakaman penuh dan galeri <ArrowRight size={18} />
+          </a>
+        </div>
+        <Player recording={recordings[0]} poster={recordings[0].poster} home />
+      </div>
+    </section>
+  );
+}
+
+const archivePhotos = photos.map(
+  ([file, caption]) => [still(file), caption] as const,
+);
+function Gallery() {
+  const [index, setIndex] = useState<number | null>(null);
+  return (
+    <section className="block-section wrap gallery">
+      <span className="film-date">{date}</span>
+      <h2>Galeri konvokesyen</h2>
+      <div className="frames">
+        {photos.map(([name, alt], i) => (
+          <button
+            key={name}
+            onClick={() => {
+              setIndex(i);
+            }}
+            aria-label={'Besarkan foto · ' + alt}
+          >
+            <img
+              loading="lazy"
+              alt={alt}
+              src={still(name)}
+              width="1280"
+              height="720"
+            />
+            <Maximize2 size={18} />
+          </button>
+        ))}
+      </div>
+      <p>Petikan rakaman sidang pagi dan petang oleh USIMTV.</p>
+      {index !== null && (
+        <PhotoViewer
+          album={archivePhotos}
+          index={index}
+          title="Galeri konvokesyen"
+          onClose={() => setIndex(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+export function ConvocationArchive() {
+  const [theme, setTheme] = useState(loadTheme);
+  const [selection, setSelection] = useState(() =>
+    readRecording(location.hash),
+  );
+  const [play, setPlay] = useState(0);
+  const player = useRef<HTMLDivElement>(null);
+  const { recording, chapter } = selection;
+  useEffect(() => saveTheme(theme), [theme]);
+  useEffect(() => {
+    function update() {
+      if (['#bab', '#galeri', '#kandungan-utama'].includes(location.hash))
+        return;
+      setSelection(readRecording(location.hash));
+      setPlay(0);
+    }
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  function select(key: string) {
+    const hash = '#' + key;
+    history.replaceState(null, '', hash);
+    setSelection(readRecording(hash));
+    setPlay((n) => n + 1);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      player.current?.focus({ preventScroll: true });
+      player.current?.scrollIntoView({ block: 'start' });
+    }
+  }
+  return (
+    <>
+      <a className="skip" href="#kandungan-utama">
+        Langkau ke kandungan
+      </a>
+      <header>
+        <div className="wrap mast">
+          <Brand href={sitePath()} />
+          <div className="tools">
+            <button
+              className="icon-btn"
+              aria-label={
+                theme === 'dark' ? 'Tukar ke mod cerah' : 'Tukar ke mod gelap'
+              }
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? <Sun /> : <Moon />}
+            </button>
+            <ReadingControl />
+            <a className="doc" href={sitePath('#konvokesyen')}>
+              <ArrowLeft size={17} /> Kembali
+              <span className="return-title">ke program</span>
+            </a>
+          </div>
+        </div>
+      </header>
+      <OfflineBanner />
+      <main className="archive" id="kandungan-utama" tabIndex={-1}>
+        <div className="tint archive-intro">
+          <div className="wrap">
+            <span className="film-date">Arkib SPeQS</span>
+            <h1>Konvokesyen SPeQS</h1>
+            <p className="lead">
+              {recording.key === 'montaj' ? (
+                'Montaj konvokesyen 2025 · FPQS USIM'
+              ) : (
+                <>
+                  {date}
+                  <span className="date-gap"> · </span>
+                  <span>Dewan Kuliah Utama, FPQS USIM</span>
+                </>
+              )}
+            </p>
+            <div className="theatre">
+              <div ref={player} tabIndex={-1} className="screen-holder">
+                <Player
+                  key={recording.key + '-' + (chapter?.at ?? 0) + '-' + play}
+                  recording={recording}
+                  at={chapter?.at}
+                  poster={chapter?.still ?? recording.poster}
+                  start={play > 0}
+                />
+              </div>
+              <div className="playlist">
+                <h2>Pilih rakaman</h2>
+                {recordings.map((item) => (
+                  <button
+                    key={item.key}
+                    aria-pressed={recording === item}
+                    onClick={() => select(item.key)}
+                  >
+                    <img
+                      src={still(item.poster, true)}
+                      width="320"
+                      height="180"
+                      alt=""
+                    />
+                    <span>
+                      {item.label}
+                      <small>
+                        {item.duration} ·{' '}
+                        {item.key === 'montaj'
+                          ? 'FPQS USIM'
+                          : item.youtube
+                            ? 'USIMTV'
+                            : 'Dua sidang'}
+                      </small>
+                    </span>
+                    <Play
+                      size={16}
+                      fill={recording === item ? 'currentColor' : 'none'}
+                    />
+                  </button>
+                ))}
+                <a href="#galeri" className="doc">
+                  Lihat galeri <ArrowRight size={17} />
+                </a>
+              </div>
+            </div>
+            {recording.chapters.length > 0 && (
+              <section id="bab" className="chapters">
+                <h2>Bab rakaman · {recording.label.toLowerCase()}</h2>
+                <div>
+                  {recording.chapters.map((c) => (
+                    <a
+                      href={watchUrl(recording.youtube!, c.at)}
+                      key={c.at}
+                      aria-current={c === chapter ? 'location' : undefined}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img src={still(c.still, true)} alt="" loading="lazy" />
+                      <span>
+                        <strong>{c.title}</strong>
+                        <small>{c.description}</small>
+                      </span>
+                      <time dateTime={'PT' + c.at + 'S'}>
+                        {formatTime(c.at)} <ExternalLink size={13} />
+                      </time>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+        <div id="galeri">
+          <Gallery />
+        </div>
+        <section className="archive-note tint">
+          <div className="wrap">
+            <div>
+              <h2>Sijil penyertaan SPeQS</h2>
+              <p>
+                Sijil ini boleh menyokong permohonan seperti tauliah mengajar
+                agama. Sijil penyertaan ini bukan kelayakan akademik untuk
+                kemasukan ke diploma atau ijazah.
+              </p>
+            </div>
+            <a className="btn" href={sitePath('#pakej-topik')}>
+              Teroka pakej <ArrowRight size={18} />
+            </a>
+          </div>
+        </section>
+      </main>
+      <Footer home={sitePath()} />
+    </>
+  );
+}
