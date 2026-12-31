@@ -1,0 +1,260 @@
+@media screen and (max-width: 760px) {
+  .phone-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    display: flex;
+    align-items: stretch;
+    padding: 5px max(4px, env(safe-area-inset-right))
+      calc(5px + env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-left));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -5px 20px #001a300d;
+  }
+  .phone-nav > :is(a, button) {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    gap: 4px;
+    border-radius: 10px;
+    font-size: clamp(12px, 0.81rem, 15px);
+    font-weight: 620;
+    line-height: 1.15;
+    color: var(--body);
+  }
+  .phone-nav > a[aria-current] {
+    color: var(--accent);
+    background: var(--tint);
+    font-weight: 760;
+  }
+  .phone-nav > .review-trigger {
+    flex: 0 1 auto;
+    padding-inline: clamp(7px, 3vw, 18px);
+    background: var(--control);
+    color: var(--on-control);
+  }
+  @media (max-width: 350px) {
+    .phone-nav > :is(a, button) {
+      font-size: clamp(12px, 0.8rem, 13px);
+    }
+  }
+  .review-trigger strong {
+    font-size: 1.18em;
+  }
+  body:has(.phone-nav) footer {
+    padding-bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+  body:has(#nav.open, input[type='search']:focus, textarea:focus) .phone-nav {
+    display: none;
+  }
+  body:has(.mobile-sheet[open]) {
+    overflow: hidden;
+  }
+  dialog.mobile-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    max-width: none;
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top));
+    padding: 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    color: var(--ink);
+    background: var(--paper);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 84px;
+  }
+  dialog.mobile-sheet::backdrop {
+    background: #011927b0;
+  }
+  .mobile-sheet > div {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet-grip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    height: 28px;
+    background: var(--tint);
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .sheet-grip::before {
+    content: '';
+    width: 46px;
+    height: 5px;
+    border-radius: 6px;
+    background: var(--body);
+    opacity: 0.45;
+  }
+  .mobile-sheet :is(.profile-bar, .sheet-title),
+  .preferences.mobile-sheet .row {
+    position: sticky;
+    top: 28px;
+    z-index: 2;
+    background: var(--tint);
+    padding: 0 5% 8px;
+    margin: 0;
+  }
+  .mobile-sheet .icon-btn,
+  .rail-controls .icon-btn,
+  .stories .controls button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .preferences.mobile-sheet label {
+    padding: 18px 5%;
+  }
+  .sheet-body {
+    padding: 6px 5% 22px;
+  }
+  .review-list li {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .review-total {
+    font-size: 1.2rem;
+    margin-top: 16px;
+  }
+  .sheet-body .btn {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .filter-trigger {
+    min-height: 48px;
+  }
+  .stories .story-layout,
+  .ceremony-story,
+  .theatre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .playlist {
+    display: block;
+  }
+  .mobile-rail {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    min-width: 0;
+    gap: 12px;
+    --slide: 91%;
+  }
+  .mobile-rail > :focus-visible,
+  .mobile-rail > li > button:focus-visible {
+    outline-offset: -4px;
+  }
+  .mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-rail > * {
+    flex: 0 0 var(--slide);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .mobile-rail:not(.quote-rail)::after {
+    content: '';
+    flex: 0 0 calc(100% - var(--slide) - 12px);
+  }
+  .faculty-list.mobile-rail li {
+    border-bottom: 1px solid var(--line);
+  }
+  .faculty-list.mobile-rail button {
+    gap: 16px;
+    padding-right: 6px;
+  }
+  .mobile-rail:is(.memory-grid, .story-stage, .frames) > button {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    border-radius: 10px;
+  }
+  .mobile-rail.story-stage > button:first-child,
+  .mobile-rail.memory-grid > button:not(:first-child) {
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .rail-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail-controls .icon-btn {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .rail-controls button:disabled {
+    cursor: default;
+    opacity: 0.42;
+  }
+  .ceremony-story .rail-controls {
+    margin-top: -12px;
+  }
+  .quote-rail {
+    --slide: 100%;
+  }
+  .quote-rail figure {
+    animation: none;
+  }
+  .quote-rail figure[aria-hidden] {
+    contain: size;
+  }
+  .photo-dialog img {
+    touch-action: pinch-zoom;
+  }
+  .photo-dialog img[data-loading] {
+    aspect-ratio: 3 / 2;
+    width: 100%;
+  }
+  .post-content img[data-loading] {
+    min-height: 40dvh;
+  }
+  img[data-loading] {
+    background: linear-gradient(115deg, var(--line), var(--tint), var(--line));
+    background-size: 220% 100%;
+  }
+}
+@media screen and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  dialog.mobile-sheet[open] {
+    animation: sheet-in 0.22s ease-out;
+    translate: 0 var(--drag, 0);
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  .mobile-rail:not(.quote-rail) {
+    scroll-behavior: smooth;
+  }
+  img[data-loading] {
+    animation: media-wait 1.6s ease-in-out 0.25s infinite alternate;
+  }
+  @keyframes media-wait {
+    to {
+      background-position: 100% 0;
+    }
+  }
+}

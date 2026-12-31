@@ -1,4 +1,6 @@
+import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
+import { useMobile } from './MobileSheet';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Images } from 'lucide-react';
 import {
@@ -26,6 +28,7 @@ export function PhotoViewer({
   onClose: () => void;
 }) {
   const [position, setPosition] = useState(index);
+  const mobile = useMobile();
   const dialog = useRef<HTMLDialogElement>(null);
   const [src, caption] = album[position];
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -59,10 +62,13 @@ export function PhotoViewer({
         >
           <X />
         </button>
-        <img
+        <MediaImage
           key={src}
           src={src}
           alt={caption}
+          onTouchCancel={() => {
+            start.current = null;
+          }}
           onTouchStart={(e) => {
             start.current =
               e.touches.length === 1
@@ -75,6 +81,13 @@ export function PhotoViewer({
             const dy = e.changedTouches[0].clientY - start.current.y;
             if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy))
               move(dx > 0 ? -1 : 1);
+            else if (
+              mobile &&
+              dy > 85 &&
+              dy > Math.abs(dx) * 1.5 &&
+              (window.visualViewport?.scale ?? 1) <= 1
+            )
+              dialog.current?.close();
             start.current = null;
           }}
         />
@@ -130,7 +143,7 @@ export function ProgrammePhotos() {
               }
               onClick={() => setOpenIndex(i)}
             >
-              <img
+              <MediaImage
                 src={still(photo.id, i !== 0)}
                 alt={photo.caption}
                 loading="lazy"

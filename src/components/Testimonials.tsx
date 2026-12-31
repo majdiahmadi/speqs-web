@@ -1,4 +1,7 @@
+import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
+import { useMobile } from './MobileSheet';
+import { MobileRail } from './MobileRail';
 import { sitePath } from '../utils/sitePath';
 import { useRef, useState } from 'react';
 import {
@@ -35,7 +38,7 @@ function CeremonyMemories() {
   const [index, setIndex] = useState<number | null>(null);
   return (
     <div className="memory-gallery">
-      <div className="memory-grid">
+      <MobileRail className="memory-grid" label="Foto kenangan">
         {memories.map((photo, i) => (
           <button
             key={photo.id}
@@ -51,7 +54,7 @@ function CeremonyMemories() {
             }
             onClick={() => setIndex(i)}
           >
-            <img
+            <MediaImage
               loading="lazy"
               decoding="async"
               width={i ? 600 : 1600}
@@ -67,7 +70,7 @@ function CeremonyMemories() {
             )}
           </button>
         ))}
-      </div>
+      </MobileRail>
       <small className="memory-credit">
         <a href={sitePath('konvokesyen/#galeri')}>
           Lihat {ARCHIVE_ONLY_PHOTOS.length} lagi foto
@@ -132,7 +135,13 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
         {chat || limited ? (
           <MessageCircle size={19} aria-hidden="true" />
         ) : (
-          <img loading="lazy" width="610" height="968" src={src} alt="" />
+          <MediaImage
+            loading="lazy"
+            width="610"
+            height="968"
+            src={src}
+            alt=""
+          />
         )}
         {chat ? 'Lihat mesej asal' : 'Lihat hantaran peserta'}
         <Maximize2 size={16} aria-hidden="true" />
@@ -172,7 +181,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
               Imej tidak dapat dimuatkan. {transcript} {story.context}
             </p>
           ) : (
-            <img
+            <MediaImage
               loading="lazy"
               src={src}
               style={{ width: zoomLevels[zoom] + '%' }}
@@ -232,6 +241,34 @@ export function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const quote = quotes[current];
+  const mobile = useMobile();
+  function renderStory(quote: TestimonialItem, active: boolean) {
+    return (
+      <figure key={quote.id} aria-hidden={active ? undefined : true}>
+        <Quote size={30} aria-hidden="true" />
+        <blockquote id={active ? 'participant-text' : undefined}>
+          {expanded && active
+            ? quote.segments.map((seg, i) =>
+                seg.arabic ? (
+                  <span lang="ar" dir="rtl" key={i}>
+                    {seg.text}
+                  </span>
+                ) : (
+                  seg.text
+                ),
+              )
+            : quote.excerpt}
+        </blockquote>
+        {expanded && active && quote.context && (
+          <p className="story-context">{quote.context}</p>
+        )}
+        <figcaption>
+          {quote.intakeLabel} · {quote.packageBadge}
+          <small>{quote.sourceLabel}</small>
+        </figcaption>
+      </figure>
+    );
+  }
   function move(by: number) {
     setExpanded(false);
     setCurrent((i) => (i + by + quotes.length) % quotes.length);
@@ -278,29 +315,21 @@ export function Testimonials() {
             </select>
           </label>
           <div aria-live="polite" aria-atomic="true">
-            <figure key={quote.id}>
-              <Quote size={30} aria-hidden="true" />
-              <blockquote id="participant-text">
-                {expanded
-                  ? quote.segments.map((seg, i) =>
-                      seg.arabic ? (
-                        <span lang="ar" dir="rtl" key={i}>
-                          {seg.text}
-                        </span>
-                      ) : (
-                        seg.text
-                      ),
-                    )
-                  : quote.excerpt}
-              </blockquote>
-              {expanded && quote.context && (
-                <p className="story-context">{quote.context}</p>
-              )}
-              <figcaption>
-                {quote.intakeLabel} · {quote.packageBadge}
-                <small>{quote.sourceLabel}</small>
-              </figcaption>
-            </figure>
+            {mobile ? (
+              <MobileRail
+                className="quote-rail"
+                label="Kisah peserta"
+                initial={current}
+                onChange={(i) => {
+                  setCurrent(i);
+                  setExpanded(false);
+                }}
+              >
+                {quotes.map((item, i) => renderStory(item, i === current))}
+              </MobileRail>
+            ) : (
+              renderStory(quote, true)
+            )}
           </div>
           <button
             className="doc read-story"

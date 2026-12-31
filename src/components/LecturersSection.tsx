@@ -1,4 +1,7 @@
+import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
+import { SheetGrip } from './MobileSheet';
+import { MobileRail } from './MobileRail';
 import { archiveId, profileHistory } from '../utils/timetable';
 import { findLecturers } from '../utils/lecturers';
 import { sanitizeSearchQuery } from '../utils/enrollment';
@@ -34,7 +37,7 @@ function Portrait({ person }: { person: Lecturer }) {
   const { x, y, width } = person.portrait;
   return (
     <span className="portrait" aria-hidden="true">
-      <img
+      <MediaImage
         src={sitePath('images/pensyarah.webp')}
         width="1600"
         height="687"
@@ -122,7 +125,7 @@ export function LecturersSection() {
           </div>
         </div>
         {!searching && (
-          <ul className="faculty-list">
+          <MobileRail list className="faculty-list" label="Pengajar pilihan">
             {featured.map((person, i) => (
               <li key={person.id}>
                 <button onClick={() => show(i)} aria-haspopup="dialog">
@@ -137,7 +140,7 @@ export function LecturersSection() {
                 </button>
               </li>
             ))}
-          </ul>
+          </MobileRail>
         )}
         <p className="faculty-status" role="status">
           {searching &&
@@ -196,7 +199,7 @@ export function LecturersSection() {
         </p>
       </div>
       <dialog
-        className="staff-dialog"
+        className="staff-dialog mobile-sheet"
         ref={dialog}
         aria-labelledby="staff-name"
         onClick={(e) => {
@@ -208,6 +211,7 @@ export function LecturersSection() {
         }}
       >
         <div>
+          <SheetGrip />
           <div className="profile-bar row">
             <button
               className="icon-btn dismiss"

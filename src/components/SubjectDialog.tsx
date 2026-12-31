@@ -13,6 +13,7 @@ import {
   type SpeqsPackage,
 } from '../data/speqsData';
 import { subjectMatchesQuery } from '../utils/enrollment';
+import { SheetGrip } from './MobileSheet';
 
 interface SubjectDialogProps {
   pkg: SpeqsPackage;
@@ -51,7 +52,7 @@ export function SubjectDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="staff-dialog subject-dialog"
+      className="staff-dialog subject-dialog mobile-sheet"
       aria-labelledby="subject-dialog-title"
       onClose={onClose}
       onClick={(event) => {
@@ -63,6 +64,7 @@ export function SubjectDialog({
       }}
     >
       <div>
+        <SheetGrip />
         <div className="profile-bar row">
           <button
             type="button"

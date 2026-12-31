@@ -1,7 +1,9 @@
+import { MediaImage } from './MediaImage';
 import { PROGRAM_INFO } from '../data/speqsData';
 import { sitePath } from '../utils/sitePath';
 import { ReadingControl, useLowData } from './ReadingControl';
 import { PhotoViewer } from './PhotoViewer';
+import { MobileRail } from './MobileRail';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -72,7 +74,12 @@ function Player({
           <a target="_blank" rel="noreferrer" href={url}>
             <span className="sr-only">Tonton di YouTube </span>
             {!limited && (
-              <img src={still(poster)} alt="" width="1280" height="720" />
+              <MediaImage
+                src={still(poster)}
+                alt=""
+                width="1280"
+                height="720"
+              />
             )}
             <span className="play-mark">
               <Play size={24} fill="currentColor" />
@@ -118,7 +125,7 @@ function Player({
           >
             <span className="sr-only">Mainkan </span>
             {!limited && (
-              <img
+              <MediaImage
                 loading={home ? 'lazy' : 'eager'}
                 src={still(poster)}
                 alt=""
@@ -340,7 +347,11 @@ function CeremonyUniqueness() {
           <Maximize2 size={18} /> Lihat foto · {PHOTO_THEME_LABELS[activeId]}
         </button>
       ) : (
-        <div className="story-stage" key={activeChapter.id}>
+        <MobileRail
+          className="story-stage"
+          key={activeChapter.id}
+          label="Foto majlis"
+        >
           {chapterPhotos.map((photo, i) => (
             <button
               key={photo.id}
@@ -349,7 +360,7 @@ function CeremonyUniqueness() {
               aria-label={'Besarkan foto · ' + photo.caption}
               onClick={() => openPhoto(photo.id)}
             >
-              <img
+              <MediaImage
                 src={still(photo.id, i !== 0)}
                 alt={photo.caption}
                 loading="lazy"
@@ -360,7 +371,7 @@ function CeremonyUniqueness() {
               <Maximize2 size={16} aria-hidden="true" />
             </button>
           ))}
-        </div>
+        </MobileRail>
       )}
 
       {viewerIndex !== null && (
@@ -478,7 +489,7 @@ function Gallery() {
           satu
         </button>
       ) : (
-        <div className="frames">
+        <MobileRail className="frames" label="Foto arkib" key={activeTheme}>
           {visiblePhotos.map((photo, i) => (
             <button
               key={photo.id}
@@ -487,7 +498,7 @@ function Gallery() {
               onClick={() => setIndex(i)}
               aria-label={'Besarkan foto · ' + photo.caption}
             >
-              <img
+              <MediaImage
                 loading="lazy"
                 decoding="async"
                 alt={photo.caption}
@@ -498,7 +509,7 @@ function Gallery() {
               <Maximize2 size={18} aria-hidden="true" />
             </button>
           ))}
-        </div>
+        </MobileRail>
       )}
       <FacultyHighlights />
       {index !== null && (
@@ -607,42 +618,47 @@ export function ConvocationArchive() {
               </div>
               <div className="playlist">
                 <h2>Pilih rakaman</h2>
-                {recordings.map((item) => (
-                  <button
-                    key={item.key}
-                    aria-pressed={recording === item}
-                    onClick={() => select(item.key)}
-                  >
-                    {limited || (recording === item && !chapter) ? (
-                      <span className="active-recording" aria-hidden="true">
-                        <Play size={20} fill="currentColor" />
+                <MobileRail
+                  label="Rakaman"
+                  initial={recordings.indexOf(recording)}
+                >
+                  {recordings.map((item) => (
+                    <button
+                      key={item.key}
+                      aria-pressed={recording === item}
+                      onClick={() => select(item.key)}
+                    >
+                      {limited || (recording === item && !chapter) ? (
+                        <span className="active-recording" aria-hidden="true">
+                          <Play size={20} fill="currentColor" />
+                        </span>
+                      ) : (
+                        <MediaImage
+                          src={still(item.poster, true)}
+                          width="320"
+                          height="180"
+                          alt=""
+                        />
+                      )}
+                      <span>
+                        {item.label}
+                        <small>
+                          {item.duration} ·{' '}
+                          {item.key === 'montaj'
+                            ? 'FPQS USIM'
+                            : item.youtube
+                              ? 'USIMTV'
+                              : 'Dua sidang'}
+                        </small>
                       </span>
-                    ) : (
-                      <img
-                        src={still(item.poster, true)}
-                        width="320"
-                        height="180"
-                        alt=""
-                      />
-                    )}
-                    <span>
-                      {item.label}
-                      <small>
-                        {item.duration} ·{' '}
-                        {item.key === 'montaj'
-                          ? 'FPQS USIM'
-                          : item.youtube
-                            ? 'USIMTV'
-                            : 'Dua sidang'}
-                      </small>
-                    </span>
-                    {recording === item ? (
-                      <span className="sr-only">Rakaman dipilih</span>
-                    ) : (
-                      <Play size={16} />
-                    )}
-                  </button>
-                ))}
+                      {recording === item ? (
+                        <span className="sr-only">Rakaman dipilih</span>
+                      ) : (
+                        <Play size={16} />
+                      )}
+                    </button>
+                  ))}
+                </MobileRail>
                 <a href="#galeri" className="doc">
                   Lihat galeri <ArrowRight size={17} />
                 </a>
@@ -661,7 +677,11 @@ export function ConvocationArchive() {
                       rel="noreferrer"
                     >
                       {!limited && (
-                        <img src={still(c.still, true)} alt="" loading="lazy" />
+                        <MediaImage
+                          src={still(c.still, true)}
+                          alt=""
+                          loading="lazy"
+                        />
                       )}
                       <span>
                         <strong>{c.title}</strong>

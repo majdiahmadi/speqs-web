@@ -1,5 +1,6 @@
 import { useSyncExternalStore, useRef } from 'react';
 import { X } from 'lucide-react';
+import { SheetGrip } from './MobileSheet';
 
 const changeEvent = 'speqs-display-change';
 const readingKey = 'speqs-reading';
@@ -75,13 +76,14 @@ export function ReadingControl() {
       </button>
       <dialog
         ref={dialog}
-        className="preferences"
+        className="preferences mobile-sheet"
         aria-label="Tetapan bacaan dan data"
         onClick={(e) => {
           if (e.currentTarget === e.target) dialog.current?.close();
         }}
       >
         <div>
+          <SheetGrip />
           <div className="row">
             <strong>Tetapan paparan</strong>
             <button

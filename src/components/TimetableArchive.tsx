@@ -7,6 +7,7 @@ import {
   Printer,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   TriangleAlert,
 } from 'lucide-react';
 import { PACKAGES, type PackageId } from '../data/speqsData';
@@ -21,6 +22,7 @@ import {
   type Session,
 } from '../utils/timetable';
 import { MAX_SEARCH_LENGTH } from '../utils/storage';
+import { Sheet, useMobile } from './MobileSheet';
 import '../timetable.css';
 
 const allIds = PACKAGES.map((p) => p.id);
@@ -115,6 +117,56 @@ export function TimetableArchive({
     setDay('');
     setPkg('');
   }
+  const mobile = useMobile();
+  const filters = (
+    <div className="past-filters">
+      <label>
+        Carian
+        <span className="search">
+          <Search size={18} />
+          <input
+            type="search"
+            value={query}
+            maxLength={MAX_SEARCH_LENGTH}
+            placeholder="Topik atau pensyarah"
+            aria-label="Carian subjek, topik atau pensyarah"
+            onChange={(e) => {
+              const value = sanitizeSearchQuery(e.target.value);
+              if (!explicitWeek && !query.trim() && value.trim()) setWeek(0);
+              setQuery(value);
+            }}
+          />
+        </span>
+      </label>
+      <label>
+        Pakej
+        <select
+          value={pkg === 'mine' && !mine ? '' : pkg}
+          onChange={(e) => setPkg(e.target.value)}
+        >
+          <option value="">Semua pakej</option>
+          {selected.length > 0 && <option value="mine">Pilihan saya</option>}
+          {PACKAGES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Hari
+        <select value={day} onChange={(e) => setDay(e.target.value)}>
+          <option value="">Semua hari</option>
+          <option>Sabtu</option>
+          <option>Ahad</option>
+        </select>
+      </label>
+      <button className="doc" onClick={reset}>
+        <RotateCcw size={16} />
+        Set semula
+      </button>
+    </div>
+  );
   return (
     <div
       id="jadual-2026"
@@ -145,53 +197,25 @@ export function TimetableArchive({
           pensyarah bagi pengambilan baharu dengan urus setia.
         </p>
       </div>
-      <div className="past-filters">
-        <label>
-          Carian
-          <span className="search">
-            <Search size={18} />
-            <input
-              type="search"
-              value={query}
-              maxLength={MAX_SEARCH_LENGTH}
-              placeholder="Topik atau pensyarah"
-              aria-label="Carian subjek, topik atau pensyarah"
-              onChange={(e) => {
-                const value = sanitizeSearchQuery(e.target.value);
-                if (!explicitWeek && !query.trim() && value.trim()) setWeek(0);
-                setQuery(value);
-              }}
-            />
-          </span>
-        </label>
-        <label>
-          Pakej
-          <select
-            value={pkg === 'mine' && !mine ? '' : pkg}
-            onChange={(e) => setPkg(e.target.value)}
-          >
-            <option value="">Semua pakej</option>
-            {selected.length > 0 && <option value="mine">Pilihan saya</option>}
-            {PACKAGES.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Hari
-          <select value={day} onChange={(e) => setDay(e.target.value)}>
-            <option value="">Semua hari</option>
-            <option>Sabtu</option>
-            <option>Ahad</option>
-          </select>
-        </label>
-        <button className="doc" onClick={reset}>
-          <RotateCcw size={16} />
-          Set semula
-        </button>
-      </div>
+      {mobile ? (
+        <Sheet
+          title="Tapis jadual"
+          className="doc filter-trigger"
+          trigger={
+            <>
+              <SlidersHorizontal size={18} />
+              Tapis jadual{query || pkg || day ? ' · Aktif' : ''}
+            </>
+          }
+        >
+          {filters}
+          <button type="button" className="btn" data-done>
+            Lihat hasil ({results.length} sesi)
+          </button>
+        </Sheet>
+      ) : (
+        filters
+      )}
       {selected.length > 1 && (
         <div className="past-overlap">
           <strong>Pertindihan pilihan anda dalam jadual 2026</strong>

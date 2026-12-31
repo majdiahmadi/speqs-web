@@ -9,6 +9,7 @@ import { OnlineHelp } from './components/OnlineHelp';
 import { HeroSection } from './components/HeroSection';
 import { LecturersSection } from './components/LecturersSection';
 import { Navbar } from './components/Navbar';
+import { useMobile } from './components/MobileSheet';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PricingAndRegister } from './components/PricingAndRegister';
 import { Testimonials } from './components/Testimonials';
@@ -44,6 +45,7 @@ export default function App() {
   );
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [isPricingInView, setIsPricingInView] = useState(false);
+  const mobile = useMobile();
 
   // The first fragment navigation can run before React mounts the target.
   useEffect(() => {
@@ -106,7 +108,8 @@ export default function App() {
   }, [remember]);
 
   useEffect(() => {
-    const pricingEl = document.getElementById('yuran-daftar');
+    // Keep the phone review available while the last package is still visible.
+    const pricingEl = document.getElementById(mobile ? 'pilihan' : 'yuran-daftar');
     if (!pricingEl || typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
@@ -118,7 +121,7 @@ export default function App() {
 
     observer.observe(pricingEl);
     return () => observer.disconnect();
-  }, []);
+  }, [mobile]);
 
   function handleTogglePackage(id: PackageId) {
     setPlan((prev) => toggleCourse(prev, id));
@@ -193,6 +196,7 @@ export default function App() {
       <Footer />
 
       <FloatingSelectionBar
+        recordedIds={recordedIds}
         selectedPackageIds={selectedPackageIds}
         isVisible={!isPricingInView}
       />
