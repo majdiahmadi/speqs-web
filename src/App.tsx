@@ -18,6 +18,7 @@ import { StudentJourney } from './components/StudentJourney';
 import {
   SELECTION_STORAGE_KEY,
   THEME_STORAGE_KEY,
+  forgetSelection,
   loadSelection,
   loadTheme,
   parseStoredSelection,
@@ -29,6 +30,8 @@ import {
 
 export default function App() {
   const [initial] = useState(loadSelection);
+  const [remember, setRemember] = useState(initial.remember);
+  const [storageError, setStorageError] = useState(false);
   const [plan, setPlan] = useState(() =>
     normalizePlan(initial.packageIds, initial.recordedIds),
   );
@@ -59,8 +62,15 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    saveSelection(selectedPackageIds, paymentMode, recordedIds);
-  }, [selectedPackageIds, paymentMode, recordedIds]);
+    const saved = saveSelection({ ...plan, paymentMode }, remember);
+    if (!saved) setStorageError(true);
+    if (
+      remember &&
+      (!saved || (!selectedPackageIds.length && paymentMode === 'penuh'))
+    ) {
+      setRemember(false);
+    }
+  }, [plan, paymentMode, remember, selectedPackageIds]);
 
   useEffect(() => {
     saveTheme(theme);
@@ -68,7 +78,16 @@ export default function App() {
 
   useEffect(() => {
     function handleStorage(event: StorageEvent) {
-      if (event.key === SELECTION_STORAGE_KEY) {
+      if (
+        (event.key === SELECTION_STORAGE_KEY || event.key === null) &&
+        remember
+      ) {
+        // A newer change or deletion may have happened before this event arrived.
+        if (
+          event.storageArea?.getItem(SELECTION_STORAGE_KEY) !== event.newValue
+        )
+          return;
+        if (!event.newValue) setRemember(false);
         const next = parseStoredSelection(event.newValue);
         setPlan(normalizePlan(next.packageIds, next.recordedIds));
         setPaymentMode(next.paymentMode);
@@ -81,7 +100,7 @@ export default function App() {
     }
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [remember]);
 
   useEffect(() => {
     const pricingEl = document.getElementById('yuran-daftar');
@@ -100,6 +119,15 @@ export default function App() {
 
   function handleTogglePackage(id: PackageId) {
     setPlan((prev) => toggleCourse(prev, id));
+  }
+
+  function handleRemember(next: boolean) {
+    if (!next && !forgetSelection()) {
+      setStorageError(true);
+      return;
+    }
+    setStorageError(false);
+    setRemember(next);
   }
 
   function handleClearSelection() {
@@ -144,6 +172,9 @@ export default function App() {
           selectedPackageIds={selectedPackageIds}
           onTogglePackage={handleTogglePackage}
           onClearSelection={handleClearSelection}
+          remember={remember}
+          onRemember={handleRemember}
+          storageError={storageError}
           paymentMode={paymentMode}
           onPaymentModeChange={setPaymentMode}
         />

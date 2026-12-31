@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Copy, MessageCircle, TriangleAlert, Check } from 'lucide-react';
 import {
   PACKAGES,
@@ -12,8 +12,10 @@ import {
   buildRegistrationMessage,
   buildWhatsAppUrl,
 } from '../utils/enrollment';
-import { toast } from 'sonner';
 interface Props {
+  remember: boolean;
+  onRemember: (remember: boolean) => void;
+  storageError: boolean;
   recordedIds: PackageId[];
   selectedPackageIds: PackageId[];
   onTogglePackage: (id: PackageId) => void;
@@ -23,6 +25,9 @@ interface Props {
 }
 export function PricingAndRegister({
   selectedPackageIds: ids,
+  remember,
+  onRemember,
+  storageError,
   recordedIds,
   onTogglePackage,
   onClearSelection,
@@ -34,17 +39,19 @@ export function PricingAndRegister({
   const message = buildRegistrationMessage(ids, paymentMode, recordedIds);
   const draft = useRef<HTMLTextAreaElement>(null);
   const [preview, setPreview] = useState(false);
+  const [copyNotice, setCopyNotice] = useState('');
+  useEffect(() => setCopyNotice(''), [message]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(message);
-      toast.success('Mesej disalin.');
+      setCopyNotice('Mesej disalin.');
     } catch {
       setPreview(true);
       requestAnimationFrame(() => {
         draft.current?.focus();
         draft.current?.select();
       });
-      toast('Sila salin teks yang dipilih secara manual.');
+      setCopyNotice('Sila salin teks yang dipilih secara manual.');
     }
   }
   return (
@@ -87,7 +94,7 @@ export function PricingAndRegister({
         <div className="panel" id="pilihan">
           <div className="row">
             <h3>Pilihan anda</h3>
-            {ids.length > 0 && (
+            {(ids.length > 0 || paymentMode !== 'penuh') && (
               <button className="link" onClick={onClearSelection}>
                 Kosongkan
               </button>
@@ -150,6 +157,22 @@ export function PricingAndRegister({
               </label>
             ))}
           </fieldset>
+          {(ids.length > 0 || paymentMode !== 'penuh') && (
+            <label className="remember-plan">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => onRemember(event.target.checked)}
+              />
+              Simpan pilihan pada peranti ini untuk lawatan seterusnya
+            </label>
+          )}
+          {storageError && (
+            <small role="status">
+              Storan pelayar tidak tersedia. Semak tetapan pelayar untuk
+              mengurus data yang disimpan.
+            </small>
+          )}
           <div className="row">
             <button
               className="link"
@@ -162,6 +185,9 @@ export function PricingAndRegister({
               <Copy size={16} /> Salin mesej
             </button>
           </div>
+          <div role="status" className="copy-notice">
+            {copyNotice}
+          </div>
           {preview && (
             <textarea
               aria-label="Mesej WhatsApp"
@@ -171,6 +197,11 @@ export function PricingAndRegister({
               rows={7}
             />
           )}
+          <small className="draft-notice">
+            Apabila anda membuka WhatsApp, draf yang mengandungi pilihan pakej
+            dan kaedah bayaran akan dikongsi dengan WhatsApp. Anda boleh
+            menyuntingnya sebelum menghantar.
+          </small>
           <div className="admins">
             {ADMIN_CONTACTS.map((a) => (
               <a
@@ -195,8 +226,8 @@ export function PricingAndRegister({
             ))}
           </div>
           <small>
-            Butang ini membuka WhatsApp. Hantar mesej kepada admin untuk
-            mendapatkan pautan pendaftaran rasmi.
+            Hantar mesej kepada urus setia untuk mendapatkan pautan pendaftaran
+            rasmi.
           </small>
         </div>
       </div>

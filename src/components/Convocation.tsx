@@ -120,11 +120,13 @@ function Player({
             </span>
             <span className="film-label">
               {label}
+              {youtube && ' di YouTube'}
               <small>{at ? 'Dari ' + formatTime(at) : duration}</small>
             </span>
           </button>
         ) : youtube ? (
           <iframe
+            referrerPolicy="strict-origin"
             src={
               'https://www.youtube-nocookie.com/embed/' +
               youtube +
@@ -488,7 +490,7 @@ export function ConvocationArchive() {
                   recording={recording}
                   at={chapter?.at}
                   poster={chapter?.still ?? recording.poster}
-                  start={play > 0}
+                  start={play > 0 && !recording.youtube}
                 />
               </div>
               <div className="playlist">

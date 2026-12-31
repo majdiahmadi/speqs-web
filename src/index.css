@@ -657,6 +657,31 @@ input[type='radio'] {
   height: 19px;
   accent-color: var(--control);
 }
+.remember-plan {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 0.97rem;
+}
+.remember-plan input {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: var(--navy);
+}
+.copy-notice:not(:empty),
+.draft-notice {
+  display: block;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.copy-notice {
+  font-weight: 600;
+}
 .admins {
   gap: 12px;
   margin: 16px 0;
@@ -769,6 +794,32 @@ footer .wrap {
   display: grid;
   grid-template-columns: 1.45fr 1fr 1fr;
   gap: 36px;
+}
+.privacy-note {
+  color: var(--body);
+}
+.privacy-note summary {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.privacy-note summary::after {
+  content: '+';
+}
+.privacy-note[open] summary::after {
+  content: '−';
+}
+.privacy-note summary:hover,
+.privacy-note summary:focus-visible {
+  color: var(--gold);
+}
+.privacy-note p {
+  margin: 8px 0 14px;
+  line-height: 1.55;
+  font-size: 0.96rem;
 }
 footer h3 {
   margin-bottom: 14px;

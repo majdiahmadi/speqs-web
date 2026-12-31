@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Toaster } from 'sonner';
 import { sitePath } from './utils/sitePath';
 import App from './App';
 import { ConvocationArchive } from './components/Convocation';
@@ -19,19 +18,6 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       {isArchive ? <ConvocationArchive /> : <App />}
-      <Toaster
-        position="top-center"
-        duration={1600}
-        offset={76}
-        mobileOffset={{ top: 76, left: 12, right: 12 }}
-        richColors
-        toastOptions={{
-          style: {
-            fontFamily: 'var(--font-sans)',
-            maxWidth: 'calc(100vw - 24px)',
-          },
-        }}
-      />
     </ErrorBoundary>
   </StrictMode>,
 );

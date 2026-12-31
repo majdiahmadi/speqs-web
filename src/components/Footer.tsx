@@ -49,6 +49,29 @@ export function Footer({ home = '' }: { home?: string }) {
           >
             Laman rasmi SPeQS
           </a>
+          <details className="privacy-note">
+            <summary>Privasi dan data</summary>
+            <p>
+              GitHub Pages mengehoskan laman ini dan boleh merekodkan alamat IP.
+              Laman ini tidak menggunakan penjejak analitik.
+            </p>
+            <p>
+              Pilihan pakej, rakaman dan kaedah bayaran disimpan dalam sesi tab
+              ini. Jika anda memilih untuk menyimpannya bagi lawatan seterusnya,
+              pengguna lain pada pelayar yang sama boleh melihatnya. Tekan
+              “Kosongkan” dalam bahagian Pilihan anda untuk memadamkannya.
+            </p>
+            <p>
+              Tema dan saiz teks disimpan dalam pelayar. Anda boleh memadamkan
+              data laman melalui tetapan pelayar.
+            </p>
+            <p>
+              Apabila anda membuka pautan WhatsApp, draf mesej disertakan dalam
+              alamat pautan dan mungkin tersimpan dalam sejarah pelayar. YouTube
+              dimuatkan apabila anda memilih untuk memainkan video YouTube.
+              Perkhidmatan luar mempunyai dasar privasi masing-masing.
+            </p>
+          </details>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import { type PackageId, type PaymentMode } from '../data/speqsData';
 
 export const THEME_STORAGE_KEY = 'speqs-theme';
-export const SELECTION_STORAGE_KEY = 'speqs-selection-v1';
+export const SELECTION_STORAGE_KEY = 'speqs-selection-v2';
 export const MAX_SEARCH_LENGTH = 120;
 
 export type ThemeMode = 'light' | 'dark';
@@ -61,32 +61,54 @@ export function parseStoredSelection(raw: string | null): StoredSelection {
   }
 }
 
-export function loadSelection(): StoredSelection {
+// Previous releases kept a plan indefinitely without asking. Carry that
+// plan into the current tab once, without opting the visitor into persistence.
+const LEGACY_SELECTION_KEY = 'speqs-selection-v1';
+
+export function loadSelection() {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return { packageIds: [], paymentMode: 'penuh' };
-    }
-    return parseStoredSelection(
-      window.localStorage.getItem(SELECTION_STORAGE_KEY),
-    );
+    // A session-only plan stays private to its tab if another tab opts in.
+    const tab = window.sessionStorage.getItem(SELECTION_STORAGE_KEY);
+    if (tab !== null) return { ...parseStoredSelection(tab), remember: false };
+    const saved = window.localStorage.getItem(SELECTION_STORAGE_KEY);
+    const raw = saved ?? window.localStorage.getItem(LEGACY_SELECTION_KEY);
+    return { ...parseStoredSelection(raw), remember: saved !== null };
   } catch {
-    return { packageIds: [], paymentMode: 'penuh' };
+    return { ...parseStoredSelection(null), remember: false };
   }
 }
 
 export function saveSelection(
-  packageIds: PackageId[],
-  paymentMode: PaymentMode,
-  recordedIds?: PackageId[],
-): void {
+  selection: StoredSelection,
+  remember: boolean,
+): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    const safe = parseStoredSelection(
-      JSON.stringify({ packageIds, paymentMode, recordedIds }),
-    );
-    window.localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(safe));
+    const safe = parseStoredSelection(JSON.stringify(selection));
+    const empty = !safe.packageIds.length && safe.paymentMode === 'penuh';
+    const value = JSON.stringify(safe);
+    if (remember && !empty) {
+      window.localStorage.setItem(SELECTION_STORAGE_KEY, value);
+      window.sessionStorage.removeItem(SELECTION_STORAGE_KEY);
+    } else if (empty) {
+      window.sessionStorage.removeItem(SELECTION_STORAGE_KEY);
+      if (remember) window.localStorage.removeItem(SELECTION_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(SELECTION_STORAGE_KEY, value);
+    }
+    window.localStorage.removeItem(LEGACY_SELECTION_KEY);
+    return true;
   } catch {
-    // Storage denied or quota full (e.g., private browsing) — degrade silently.
+    return false;
+  }
+}
+
+export function forgetSelection(): boolean {
+  try {
+    window.localStorage.removeItem(SELECTION_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_SELECTION_KEY);
+    return true;
+  } catch {
+    return false;
   }
 }
 
