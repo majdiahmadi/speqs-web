@@ -314,29 +314,29 @@ export function CurriculumSection({
                               {sub.title}
                             </span>
                             <span className="subject-btn-cue">
-                              Sinopsis &amp; kandungan{' '}
+                              Sinopsis · {sub.topics.length} topik{' '}
                               <ArrowUpRight size={15} />
                             </span>
                           </button>
                         </h4>
-                        <p className="subject-synopsis-preview">
-                          {subjectMatchesQuery(sub.synopsis, [], query) ? (
+                        {subjectMatchesQuery(sub.synopsis, [], query) && (
+                          <p className="subject-synopsis-preview">
                             <mark>{sub.synopsis}</mark>
-                          ) : (
-                            sub.synopsis
-                          )}
-                        </p>
-                        <ul>
-                          {sub.topics.map((t) => (
-                            <li key={t}>
-                              {subjectMatchesQuery(t, [], query) ? (
-                                <mark>{t}</mark>
-                              ) : (
-                                t
-                              )}
-                            </li>
-                          ))}
-                        </ul>
+                          </p>
+                        )}
+                        {subjectMatchesQuery('', sub.topics, query) && (
+                          <ul>
+                            {sub.topics
+                              .filter((topic) =>
+                                subjectMatchesQuery(topic, [], query),
+                              )
+                              .map((topic) => (
+                                <li key={topic}>
+                                  <mark>{topic}</mark>
+                                </li>
+                              ))}
+                          </ul>
+                        )}
                       </div>
                     ))}
                   </div>

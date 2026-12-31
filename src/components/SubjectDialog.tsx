@@ -99,7 +99,9 @@ export function SubjectDialog({
           <small className="subject-dialog-meta">
             {pkg.label} · {pkg.dayLabel}
           </small>
-          <h2 id="subject-dialog-title">{subject.title}</h2>
+          <h2 id="subject-dialog-title" aria-live="polite">
+            {subject.title}
+          </h2>
           <button
             type="button"
             className="choose subject-dialog-pick"

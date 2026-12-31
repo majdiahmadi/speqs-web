@@ -939,6 +939,10 @@ body:has(.staff-dialog[open]) {
 }
 
 /* Subject synopsis preview, clickable popup trigger, and normal pricing box */
+.subjects:not([hidden]) {
+  gap: 8px 30px;
+  padding-bottom: 24px;
+}
 .subject-item h4 {
   margin-bottom: 4px;
 }
@@ -971,7 +975,7 @@ body:has(.staff-dialog[open]) {
   font-size: 0.88rem;
   font-weight: 620;
   color: var(--accent);
-  white-space: nowrap;
+  white-space: normal;
 }
 .subject-btn:hover .subject-btn-cue {
   text-decoration: underline;
