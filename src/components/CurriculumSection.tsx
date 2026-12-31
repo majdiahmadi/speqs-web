@@ -201,9 +201,9 @@ export function CurriculumSection({
           <PackageFinder
             dialog={finder}
             plan={plan}
-            onApply={(next) => {
+            onApply={(next, destination) => {
               onApply(next);
-              setView('jadual');
+              if (destination === 'jadual') setView('jadual');
             }}
           />
         </div>

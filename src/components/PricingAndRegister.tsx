@@ -185,7 +185,9 @@ export function PricingAndRegister({
               </label>
             ))}
           </fieldset>
-          <h4 id="hubungi">Pertanyaan WhatsApp</h4>
+          <h4 id="hubungi" tabIndex={-1}>
+            Pertanyaan WhatsApp
+          </h4>
           <div className="row message-actions">
             <button
               className="link"

@@ -93,6 +93,7 @@ async function readQr(page, bytes) {
 }
 
 export async function checkVisitors(open, url, checkWidth) {
+  await checkFinder(open, checkWidth);
   const p = await open(390, 844);
   await audit(p);
   await p.locator('.phone-nav [href="#yuran-daftar"]').click();
@@ -224,5 +225,98 @@ export async function checkVisitors(open, url, checkWidth) {
   await wide.close();
   console.log(
     'Passed accessibility scans, screenshots, reflow, undo, 29 sharing links, keyboard return, brochure and QR decoding.',
+  );
+}
+
+async function checkFinder(open, checkWidth) {
+  const p = await open(390, 844);
+  const first = (selector) => p.locator(selector).first();
+  const next = first('.finder-end .btn');
+  const choose = async (name) => {
+    assert.equal(await p.locator('.finder .questions').count(), 1);
+    await p.locator('.questions label').filter({ hasText: name }).click();
+    assert(await next.isEnabled());
+    await next.click();
+  };
+  await first('.hero button.btn').click();
+  assert(await next.isDisabled());
+  await audit(p);
+  await choose('Tajwid dan bacaan');
+  await choose('Baru bermula');
+  await choose('Rakaman sahaja');
+  await first('.finder-result').waitFor();
+  assert.match(await first('.finder-total').innerText(), /Pakej A.*RM490/s);
+  assert.match(
+    await first('.finder-voice').innerText(),
+    /rakaman banyak membantu/,
+  );
+  assert.equal(await first('.finder-count select').inputValue(), '1');
+  await first('.finder-count select').selectOption('2');
+  assert.match(await first('.finder-total').innerText(), /RM980/);
+  assert.equal(await p.locator('.options [aria-pressed=true]').count(), 0);
+  await first('.match summary').click();
+  assert(await first('.finder-subject').isVisible());
+  await audit(p);
+  const [card] = await Promise.all([
+    p.waitForEvent('download'),
+    first('.finder-actions button').click(),
+  ]);
+  assert.equal(card.suggestedFilename(), 'SPeQS-Pilihan-A-B.png');
+  await p
+    .locator('.finder-actions')
+    .getByText('Muat turun dimulakan', { exact: true })
+    .first()
+    .waitFor();
+  await first('.finder-end .doc').click();
+  assert.equal(
+    await first('.questions input:checked').inputValue(),
+    'recorded',
+  );
+  await choose('Langsung sahaja');
+  await choose('Sabtu');
+  assert.equal(await p.locator('.finder-count').count(), 0);
+  assert.match(await first('.finder-total').innerText(), /RM490/);
+  await p.getByRole('button', { name: 'Semak pertanyaan WhatsApp' }).click();
+  await p.waitForFunction(() => document.activeElement?.id === 'hubungi');
+  assert.match(p.url(), /#hubungi$/);
+  assert.equal(await p.locator('.options [aria-pressed=true]').count(), 1);
+  await p.reload();
+  await first('#pilihan .reference').waitFor();
+  assert.equal(await p.locator('.saved-plan').count(), 0);
+  await first('.remember-plan input').check();
+  await p.reload();
+  await first('.saved-plan').waitFor();
+  assert.match(
+    await first('.saved-plan').innerText(),
+    /Pakej A.*Sabtu.*RM490/s,
+  );
+  await first('.saved-plan a[href="#jadual"]').click();
+  await first('.weekend').waitFor();
+  await first('.saved-plan a[href="#pilihan"]').click();
+  await p.getByRole('button', { name: 'Kosongkan', exact: true }).click();
+  await first('.saved-plan').waitFor({ state: 'detached' });
+  await p.reload();
+  await first('.hero').waitFor();
+  assert.equal(await p.locator('.saved-plan').count(), 0);
+  await p.setViewportSize({ width: 320, height: 640 });
+  await p.evaluate(() => {
+    document.documentElement.dataset.reading = 'large';
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await first('.hero button.btn').click();
+  await checkWidth(p);
+  await choose('Belum pasti');
+  await choose('Baru bermula');
+  await choose('Langsung dan rakaman');
+  await choose('Kedua-dua hari');
+  await first('.finder-count select').selectOption('6');
+  assert.match(await first('.finder-total').innerText(), /2,940/);
+  await checkWidth(p);
+  await first('.finder-actions').getByText('Mula semula').click();
+  assert(await next.isDisabled());
+  await p.keyboard.press('Escape');
+  await p.close();
+  console.log(
+    'Passed guided recommendations, recorded-only path, fees, card download, enquiry review and opt-in plan recovery.',
   );
 }

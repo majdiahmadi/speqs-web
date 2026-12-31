@@ -1,3 +1,4 @@
+import { checkDiscovery } from './discovery-check.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -226,14 +227,22 @@ try {
   const desktop = await open(1440, 900);
   assert.equal(await desktop.locator('.phone-nav,.mobile-rail').count(), 0);
   await desktop.locator('.hero button.btn').click();
-  await desktop.locator('.questions').first().locator('label').first().click();
-  await desktop.locator('.questions').last().locator('label').first().click();
+  await desktop.locator('.questions label').first().click();
+  await desktop.locator('.finder-end .btn').click();
+  await desktop.locator('.questions label').last().click();
   await desktop.locator('.finder-end .btn').click();
   await desktop.keyboard.press('Escape');
   await desktop.locator('.hero button.btn').click();
-  await desktop.getByText('Masa dan cara belajar', { exact: true }).waitFor();
+  await desktop
+    .getByRole('heading', { name: 'Bagaimana anda mahu belajar?' })
+    .waitFor();
   await desktop.locator('.finder-end .doc').click();
-  assert.equal(await desktop.locator('.questions :checked').count(), 2);
+  assert.equal(
+    await desktop.locator('.questions :checked').inputValue(),
+    'familiar',
+  );
+  await desktop.locator('.finder-end .doc').click();
+  assert.equal(await desktop.locator('.questions :checked').inputValue(), '0');
   await desktop.keyboard.press('Escape');
   await desktop.locator('header a[href="#pakej-topik"]').click();
   await desktop.locator('header a[href="#soalan-lazim"]').click();
@@ -264,6 +273,7 @@ try {
   await desktop.keyboard.press('Escape');
   await checkWidth(desktop);
   await checkVisitors(open, url, checkWidth);
+  await checkDiscovery(open, url, checkWidth);
   assert.deepEqual(errors, []);
   console.log(
     'Passed desktop layout, PDF, archive, photo recovery and internal links.',

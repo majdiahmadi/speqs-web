@@ -11,6 +11,16 @@ describe('Participant stories', () => {
     }
   });
 
+  it('uses only exact, attributed participant statements in recommendations', () => {
+    const excerpts = TESTIMONIALS.filter((item) => item.finderExcerpt);
+    expect(excerpts.map((item) => item.id)).toEqual(['t2', 't4']);
+    for (const item of excerpts) {
+      expect(item.segments.map((part) => part.text).join('')).toContain(
+        item.finderExcerpt,
+      );
+      expect(item.sourceLabel).toBeTruthy();
+    }
+  });
   it('shows the redacted post with the matching Facebook feedback only', () => {
     const attachments = TESTIMONIALS.filter(
       (item) => item.source === 'facebook',

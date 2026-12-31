@@ -187,7 +187,17 @@ export default function App() {
       </div>
 
       <main id="kandungan-utama" tabIndex={-1}>
-        <HeroSection onFind={() => finder.current?.showModal()} />
+        <HeroSection
+          onFind={() => finder.current?.showModal()}
+          savedPlan={
+            initial.remember &&
+            remember &&
+            !storageError &&
+            selectedPackageIds.length > 0
+              ? plan
+              : undefined
+          }
+        />
 
         <CurriculumSection
           finder={finder}

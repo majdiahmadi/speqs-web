@@ -1,8 +1,5 @@
-import { PlanCard } from './GuideFiles';
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, X, Check } from 'lucide-react';
-import { calculateFeeSummary } from '../utils/enrollment';
-import { PACKAGES } from '../data/speqsData';
 import {
   byId,
   interests,
@@ -10,31 +7,46 @@ import {
   type Preferences,
   type StudyPlan,
 } from '../utils/planner';
+import { FinderResult } from './FinderResult';
+
+type Step = 'interest' | 'level' | 'mode' | 'day' | 'result';
+type Alternative = 'recording' | 'change' | 'schedule';
+const stepTitles = {
+  interest: 'Apa yang anda mahu pelajari?',
+  level: 'Sejauh mana pengalaman anda?',
+  mode: 'Bagaimana anda mahu belajar?',
+  day: 'Bila anda boleh hadir secara langsung?',
+  result: 'Cadangan untuk anda',
+};
 
 function Choices<T extends string>({
-  title,
   options,
   value,
   onPick,
 }: {
-  title: string;
-  options: readonly (readonly [T, string])[];
-  value: T | undefined;
+  options: readonly (readonly [T, string, string?])[];
+  value?: T;
   onPick: (key: T) => void;
 }) {
   return (
-    <fieldset className="questions">
-      <legend>{title}</legend>
+    <fieldset className="questions" aria-labelledby="finder-title">
       <div>
-        {options.map(([key, label]) => (
+        {options.map(([key, label, description]) => (
           <label key={key}>
             <input
               type="radio"
-              name={title}
+              name="finder-answer"
+              value={key}
               checked={value === key}
               onChange={() => onPick(key)}
             />
-            {label}
+            <span>
+              {label}
+              {description && <small>{description}</small>}
+            </span>
+            {value === key && (
+              <Check className="answer-check" aria-hidden="true" size={18} />
+            )}
           </label>
         ))}
       </div>
@@ -42,7 +54,6 @@ function Choices<T extends string>({
   );
 }
 
-type Answers = Partial<Preferences>;
 export function PackageFinder({
   dialog: ref,
   plan,
@@ -50,64 +61,91 @@ export function PackageFinder({
 }: {
   dialog: React.RefObject<HTMLDialogElement | null>;
   plan: StudyPlan;
-  onApply: (next: StudyPlan) => void;
+  onApply: (next: StudyPlan, destination: 'jadual' | 'hubungi') => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState<Step>('interest');
   const [back, setBack] = useState(false);
-  const [answers, set] = useState<Answers>({ count: 1 });
-  const { level, interest, day, mode, count } = answers;
-  const ready =
-    level && interest !== undefined && mode && day && count
-      ? suggest({ level, interest, mode, day, count })
+  const [answers, setAnswers] = useState<Partial<Preferences>>({});
+  const [alternative, setAlternative] = useState<Alternative>();
+  const [count, setCount] = useState(1);
+  const { level, interest, mode, day } = answers;
+  const steps: Step[] =
+    mode === 'recorded'
+      ? ['interest', 'level', 'mode', 'result']
+      : ['interest', 'level', 'mode', 'day', 'result'];
+  const index = steps.indexOf(step);
+  const attendance = mode === 'recorded' ? 'both' : day;
+  const preferences: Preferences | null =
+    level && interest !== undefined && mode && attendance
+      ? { level, interest, mode, day: attendance, count }
       : null;
-  function go(index: number) {
-    setBack(index < step);
-    setStep(index);
+  const original = preferences && suggest(preferences);
+  const missed = original?.missedInterest;
+  const resolved =
+    preferences && missed && alternative === 'recording'
+      ? { ...preferences, mode: 'mixed' as const }
+      : preferences && missed && alternative === 'change'
+        ? { ...preferences, day: missed.day }
+        : preferences;
+  const ready = resolved && (!missed || alternative) ? suggest(resolved) : null;
+  const blocked = step === 'result' ? !ready : answers[step] === undefined;
+  const title =
+    step === 'result' && missed ? 'Minat atau hari pilihan?' : stepTitles[step];
+
+  function answer(update: Partial<Preferences>) {
+    setAnswers({ ...answers, ...update });
+    setAlternative(undefined);
+    setCount(1);
+  }
+  function go(next: Step) {
+    setBack(steps.indexOf(next) < index);
+    setStep(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       ref.current?.scrollTo(0, 0);
     });
   }
   function reset() {
-    set({ count: 1 });
-    go(0);
+    setAnswers({});
+    setAlternative(undefined);
+    setCount(1);
+    go('interest');
   }
-  function submit() {
-    if (step < 2) {
-      go(step + 1);
-      return;
-    }
+  function apply(destination: 'jadual' | 'hubungi') {
     if (!ready) return;
-    onApply(ready.plan);
+    onApply(ready.plan, destination);
     ref.current?.close();
-    location.hash = 'jadual';
+    location.hash = destination;
     requestAnimationFrame(() => {
-      document
-        .querySelector<HTMLElement>('.weekend h3')
-        ?.focus({ preventScroll: true });
-      document.getElementById('jadual')?.scrollIntoView();
+      const target = document.getElementById(destination);
+      const focus =
+        destination === 'jadual'
+          ? document.querySelector<HTMLElement>('.weekend h3')
+          : target;
+      focus?.focus({ preventScroll: true });
+      target?.scrollIntoView();
     });
   }
+
   return (
     <>
       <button
         className="btn find-trigger"
-        onClick={() => {
-          ref.current?.showModal();
-        }}
+        onClick={() => ref.current?.showModal()}
         aria-haspopup="dialog"
       >
-        <Compass size={20} />
-        Cari pakej saya
+        <Compass size={20} /> Cari pakej saya
       </button>
       <dialog
         className="finder"
         aria-labelledby="finder-title"
         ref={ref}
         onToggle={(e) => {
-          if (e.currentTarget.open)
+          if (e.currentTarget.open) {
             heading.current?.focus({ preventScroll: true });
+            e.currentTarget.scrollTo(0, 0);
+          }
         }}
         onClick={(e) => {
           if (e.target === ref.current) ref.current.close();
@@ -115,8 +153,8 @@ export function PackageFinder({
       >
         <div>
           <div className="row">
-            <span className="progress-label">
-              Panduan pakej · {step + 1} daripada 3
+            <span className="progress-label" id="finder-progress">
+              Panduan pakej · {index + 1} daripada {steps.length}
             </span>
             <button
               className="icon-btn"
@@ -127,169 +165,171 @@ export function PackageFinder({
             </button>
           </div>
           <div className="progress-track" aria-hidden="true">
-            <span style={{ width: ((step + 1) * 100) / 3 + '%' }} />
+            <span style={{ width: ((index + 1) * 100) / steps.length + '%' }} />
           </div>
-          <div key={step} className={back ? 'finder-step back' : 'finder-step'}>
-            <h2 id="finder-title" tabIndex={-1} ref={heading}>
-              {
-                [
-                  'Minat dan pengalaman',
-                  'Masa dan cara belajar',
-                  'Cadangan untuk anda',
-                ][step]
-              }
+          <div
+            key={step}
+            data-step={step}
+            className={'finder-step' + (back ? ' back' : '')}
+          >
+            <h2
+              id="finder-title"
+              aria-describedby="finder-progress"
+              ref={heading}
+              tabIndex={-1}
+            >
+              {title}
             </h2>
-            {step === 0 && (
+            {step === 'interest' && (
               <>
                 <p className="finder-guide">
-                  Pilih minat anda, kemudian tentukan masa belajar. Anda boleh
-                  ubah cadangan sebelum menghubungi urus setia.
+                  Pilih satu bidang dahulu. Anda boleh ubah pilihan pada
+                  bila-bila masa.
                 </p>
                 <Choices
-                  title="Sejauh mana anda mengenali bidang ini?"
-                  value={level}
-                  options={
-                    [
-                      ['new', 'Baru bermula'],
-                      ['familiar', 'Sudah ada asas'],
-                    ] as const
-                  }
-                  onPick={(level) => set({ ...answers, level })}
-                />
-                <Choices
-                  title="Apa yang paling anda minati?"
-                  value={interest?.toString()}
                   options={interests.map(
                     (item, i) => [String(i), item.label] as const,
                   )}
-                  onPick={(i) => set({ ...answers, interest: Number(i) })}
+                  value={interest?.toString()}
+                  onPick={(key) => answer({ interest: Number(key) })}
                 />
               </>
             )}
-            {step === 1 && (
+            {step === 'level' && interest !== undefined && (
               <>
+                <p className="finder-guide">
+                  {interests[interest].subjects.length
+                    ? 'Bidang pilihan anda ialah ' +
+                      interests[interest].label +
+                      '. '
+                    : ''}
+                  Tiada syarat kelayakan akademik atau had umur.
+                </p>
                 <Choices
-                  title="Bagaimana anda mahu belajar?"
-                  value={mode}
                   options={
                     [
-                      ['live', 'Langsung sahaja'],
-                      ['mixed', 'Langsung dan rakaman'],
-                      ['recorded', 'Rakaman sahaja'],
+                      ['new', 'Baru bermula', 'Saya mahu belajar dari asas.'],
+                      [
+                        'familiar',
+                        'Sudah ada asas',
+                        'Saya mahu mendalami bidang ini.',
+                      ],
                     ] as const
                   }
-                  onPick={(mode) =>
-                    set({
-                      ...answers,
-                      mode,
-                      day: mode === 'recorded' ? 'both' : day,
-                    })
-                  }
+                  value={level}
+                  onPick={(value) => answer({ level: value })}
                 />
-                {mode !== 'recorded' && (
-                  <Choices
-                    title="Bila anda boleh hadir secara langsung?"
-                    value={day}
-                    options={
-                      [
-                        ['Sabtu', 'Sabtu'],
-                        ['Ahad', 'Ahad'],
-                        ['both', 'Kedua-dua hari'],
-                      ] as const
-                    }
-                    onPick={(day) => set({ ...answers, day })}
-                  />
-                )}
-                <label className="quantity">
-                  Berapa pakej yang anda mahu?
-                  <select
-                    value={count}
-                    onChange={(e) =>
-                      set({ ...answers, count: Number(e.target.value) })
-                    }
-                  >
-                    {PACKAGES.map((p, i) => (
-                      <option key={p.id} value={i + 1}>
-                        {i + 1} pakej
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <small>
-                  Untuk mengurangkan risiko pertindihan, kami cadangkan satu
-                  kelas langsung sehari.
-                </small>
               </>
             )}
-            {step === 2 && ready && (
+            {step === 'mode' && (
               <>
-                {ready.suggestions.length < (count ?? 1) && (
-                  <p className="warning">
-                    Hanya {ready.suggestions.length} pakej dicadangkan untuk
-                    kelas langsung pada hari pilihan anda. Benarkan rakaman
-                    untuk menambah pakej.
-                  </p>
-                )}
-                {ready.missedInterest && (
-                  <p className="warning">
-                    {ready.missedInterest.label} lebih sepadan dengan minat anda
-                    tetapi kelasnya pada hari {ready.missedInterest.day}. Pilih
-                    rakaman atau ubah hari untuk mempertimbangkan pakej ini.
-                  </p>
-                )}
-                {level === 'new' && !ready.plan.packageIds.includes('A') && (
-                  <p>
-                    Pakej A ialah kelas asas pada hari Sabtu. Untuk pakej lain,
-                    semak tahap asas yang diperlukan dengan urus setia.
-                  </p>
-                )}
-                <p>
-                  <strong>
-                    Jumlah yuran RM
-                    {calculateFeeSummary(
-                      ready.plan.packageIds,
-                    ).estimatedTotal?.toLocaleString('en-MY')}
-                  </strong>{' '}
-                  termasuk pendaftaran.
-                </p>
-                {ready.suggestions.map(({ id, reason }) => (
-                  <div key={id} className="match">
-                    <h3>
-                      {byId[id].label}{' '}
-                      <small>
-                        {byId[id].day} ·{' '}
-                        {ready.plan.recordedIds.includes(id)
-                          ? 'Rakaman'
-                          : 'Langsung'}
-                      </small>
-                    </h3>
-                    <p>{byId[id].summary}</p>
-                    <small>{reason}</small>
-                  </div>
-                ))}
                 <p className="finder-guide">
-                  Tekan “Guna cadangan” untuk menyemak jadual. Kemudian pilih
-                  “Semak pilihan” untuk mendapatkan pelan PDF atau bertanya
-                  melalui WhatsApp.
+                  Kuliah berlangsung dalam talian selama 16 minggu. Rakaman
+                  disediakan jika anda terlepas kelas.
                 </p>
-                <PlanCard plan={ready.plan} />
-                <button className="doc" onClick={reset}>
-                  Mula semula
-                </button>
-                {plan.packageIds.length > 0 && (
-                  <small>
-                    Jika diterima, cadangan ini akan menggantikan pilihan dan
-                    jadual anda untuk Pakej {plan.packageIds.join(', ')}.
-                  </small>
+                <Choices
+                  options={
+                    [
+                      [
+                        'live',
+                        'Langsung sahaja',
+                        'Saya mahu hadir mengikut jadual kelas.',
+                      ],
+                      [
+                        'mixed',
+                        'Langsung dan rakaman',
+                        'Saya boleh menonton rakaman jika waktu bertembung.',
+                      ],
+                      [
+                        'recorded',
+                        'Rakaman sahaja',
+                        'Saya mahu belajar mengikut masa sendiri.',
+                      ],
+                    ] as const
+                  }
+                  value={mode}
+                  onPick={(value) => answer({ mode: value })}
+                />
+              </>
+            )}
+            {step === 'day' && (
+              <>
+                <p className="finder-guide">
+                  Kami cadangkan satu pakej langsung sehari untuk mengelakkan
+                  pertindihan waktu.
+                </p>
+                <Choices
+                  options={
+                    [
+                      ['Sabtu', 'Sabtu'],
+                      ['Ahad', 'Ahad'],
+                      ['both', 'Kedua-dua hari'],
+                    ] as const
+                  }
+                  value={day}
+                  onPick={(value) => answer({ day: value })}
+                />
+              </>
+            )}
+            {step === 'result' && (
+              <>
+                {missed && original && (
+                  <div className="finder-conflict">
+                    <h3>Padanan minat · {missed.label}</h3>
+                    <p>{missed.summary}</p>
+                    <p>
+                      Kelas ini pada hari {missed.day}. Tiada kelas langsung
+                      yang sepadan dengan minat anda pada hari {day}.
+                    </p>
+                    <Choices
+                      value={alternative}
+                      options={
+                        [
+                          [
+                            'recording',
+                            'Ikuti ' + missed.label + ' melalui rakaman',
+                          ],
+                          [
+                            'change',
+                            'Tukar ke hari ' +
+                              missed.day +
+                              ' untuk ' +
+                              missed.label,
+                          ],
+                          [
+                            'schedule',
+                            'Kekal pada hari ' +
+                              day +
+                              ' dengan ' +
+                              byId[original.suggestions[0].id].label,
+                            byId[original.suggestions[0].id].summary,
+                          ],
+                        ] as const
+                      }
+                      onPick={(value) => {
+                        setAlternative(value);
+                        setCount(1);
+                      }}
+                    />
+                  </div>
+                )}
+                {ready && resolved && (
+                  <FinderResult
+                    result={ready}
+                    preferences={resolved}
+                    current={plan}
+                    onCount={setCount}
+                    onEnquire={() => apply('hubungi')}
+                    onReset={reset}
+                  />
                 )}
               </>
             )}
           </div>
           <div className="finder-end row">
-            {step > 0 ? (
-              <button className="doc" onClick={() => go(step - 1)}>
-                <ArrowLeft size={16} />
-                Kembali
+            {index > 0 ? (
+              <button className="doc" onClick={() => go(steps[index - 1])}>
+                <ArrowLeft size={16} /> Kembali
               </button>
             ) : (
               <button className="doc" onClick={reset}>
@@ -298,15 +338,21 @@ export function PackageFinder({
             )}
             <button
               className="btn"
-              disabled={step === 0 ? !level || interest === undefined : !ready}
-              onClick={submit}
+              disabled={blocked}
+              onClick={() =>
+                step === 'result' ? apply('jadual') : go(steps[index + 1])
+              }
             >
-              {step === 0
-                ? 'Seterusnya'
-                : step === 1
+              {step === 'result'
+                ? 'Guna cadangan'
+                : steps[index + 1] === 'result'
                   ? 'Lihat cadangan'
-                  : 'Guna cadangan'}
-              {step === 2 ? <Check size={18} /> : <ArrowRight size={18} />}
+                  : 'Seterusnya'}
+              {step === 'result' ? (
+                <Check size={18} />
+              ) : (
+                <ArrowRight size={18} />
+              )}
             </button>
           </div>
         </div>

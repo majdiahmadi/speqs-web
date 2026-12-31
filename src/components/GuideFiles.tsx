@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { FileDown, QrCode, ImageDown } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Check, FileDown, QrCode, ImageDown } from 'lucide-react';
 import { PROGRAM_INFO } from '../data/speqsData';
 import type { StudyPlan } from '../utils/planner';
 
@@ -15,6 +15,11 @@ function DownloadFile({
   const [status, setStatus] = useState<'idle' | 'busy' | 'error' | 'done'>(
     'idle',
   );
+  useEffect(() => {
+    if (status !== 'done') return;
+    const timer = window.setTimeout(() => setStatus('idle'), 2400);
+    return () => window.clearTimeout(timer);
+  }, [status]);
   async function download() {
     setStatus('busy');
     try {
@@ -36,9 +41,17 @@ function DownloadFile({
         type="button"
         className="doc"
         onClick={download}
-        disabled={status === 'busy'}
+        disabled={status === 'busy' || status === 'done'}
       >
-        {children}
+        {status === 'done' ? (
+          <>
+            <Check size={17} /> Muat turun dimulakan
+          </>
+        ) : status === 'busy' ? (
+          'Menyediakan fail…'
+        ) : (
+          children
+        )}
       </button>
       <span className={status === 'error' ? '' : 'sr-only'} role="status">
         {status === 'error'

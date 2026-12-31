@@ -45,6 +45,7 @@ export interface TestimonialSegment {
 
 export interface TestimonialItem {
   excerpt: string;
+  finderExcerpt?: string;
   source: 'facebook' | 'whatsapp';
   postImage: string;
   context?: string;
@@ -879,6 +880,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't2',
+    finderExcerpt:
+      'Alhamdulillah, pertamanya saya mengucapkan ribuan terima kasih kepada pensyarah-pensyarah yang berpengalaman dan mahir di bidang masing-masing.',
     source: 'whatsapp',
     postImage: 'images/speqs-2025-b-pensyarah.png',
     excerpt:
@@ -915,6 +918,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't4',
+    finderExcerpt:
+      'Ia memberi peluang kepada pencari ilmu untuk mengikuti program walaupun berada jauh dari USIM.',
     source: 'whatsapp',
     postImage: 'images/speqs-2025-d.png',
     excerpt:

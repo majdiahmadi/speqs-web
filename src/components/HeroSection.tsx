@@ -1,3 +1,5 @@
+import type { StudyPlan } from '../utils/planner';
+import { calculateFeeSummary } from '../utils/enrollment';
 import { sitePath } from '../utils/sitePath';
 import {
   CalendarDays,
@@ -29,10 +31,51 @@ const facts = [
     detail: 'Dikeluarkan oleh FPQS, USIM',
   },
 ];
-export function HeroSection({ onFind }: { onFind: () => void }) {
+function SavedPlan({ plan }: { plan: StudyPlan }) {
+  const fees = calculateFeeSummary(plan.packageIds);
+  const days = Array.from(new Set(fees.selectedPackages.map((p) => p.day)));
+  return (
+    <aside className="saved-plan" aria-label="Pelan tersimpan">
+      <div className="wrap">
+        <div>
+          <strong>Pelan tersimpan · Pakej {plan.packageIds.join(', ')}</strong>
+          <small>
+            {days.join(' dan ')} ·{' '}
+            {[
+              plan.packageIds.length > plan.recordedIds.length &&
+                plan.packageIds.length - plan.recordedIds.length + ' langsung',
+              plan.recordedIds.length > 0 &&
+                plan.recordedIds.length + ' rakaman',
+            ]
+              .filter(Boolean)
+              .join(' · ')}{' '}
+            · RM{fees.estimatedTotal?.toLocaleString('en-MY')}
+          </small>
+        </div>
+        <div>
+          <a className="doc" href="#jadual">
+            Ubah pilihan
+          </a>
+          <a className="btn" href="#pilihan">
+            Semak pelan
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function HeroSection({
+  onFind,
+  savedPlan,
+}: {
+  onFind: () => void;
+  savedPlan?: StudyPlan;
+}) {
   const limited = useLowData();
   return (
     <section id="atas" aria-labelledby="program">
+      {savedPlan && <SavedPlan plan={savedPlan} />}
       <div className="hero">
         <div className="wrap">
           <div className="intro">
@@ -44,9 +87,7 @@ export function HeroSection({ onFind }: { onFind: () => void }) {
               <br />
               Al-Quran <span>&amp;</span> Sunnah
             </h1>
-            <p>
-              Belajar dalam talian bersama pensyarah FPQS USIM.
-            </p>
+            <p>Belajar dalam talian bersama pensyarah FPQS USIM.</p>
             <a href="#yuran-daftar" className="offer">
               <Intake />
               <span>
