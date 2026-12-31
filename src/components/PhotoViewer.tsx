@@ -63,6 +63,7 @@ export function PhotoViewer({
           <X />
         </button>
         <MediaImage
+          retry
           key={src}
           src={src}
           alt={caption}

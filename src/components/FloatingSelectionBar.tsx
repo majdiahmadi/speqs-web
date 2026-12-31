@@ -8,7 +8,7 @@ import {
   Wallet,
   TriangleAlert,
 } from 'lucide-react';
-import { Sheet, useMobile } from './MobileSheet';
+import { Sheet, useSheetLayout } from './MobileSheet';
 import type { PackageId } from '../data/speqsData';
 import { calculateFeeSummary, type FeeSummary } from '../utils/enrollment';
 
@@ -23,13 +23,16 @@ const tabs = [
 function Review({
   summary,
   recorded,
+  onOpenChange,
 }: {
   summary: FeeSummary;
   recorded: PackageId[];
+  onOpenChange: (open: boolean) => void;
 }) {
   const total = 'RM' + summary.estimatedTotal?.toLocaleString('en-MY');
   return (
     <Sheet
+      onOpenChange={onOpenChange}
       title="Pilihan anda"
       className="review-trigger"
       trigger={
@@ -76,9 +79,11 @@ function Review({
 function PhoneNav({
   review,
   recorded,
+  onOpenChange,
 }: {
   review: FeeSummary | null;
   recorded: PackageId[];
+  onOpenChange: (open: boolean) => void;
 }) {
   const [active, setActive] = useState('');
   useEffect(() => {
@@ -113,7 +118,12 @@ function PhoneNav({
     <div className="phone-nav" role="navigation" aria-label="Pintasan program">
       {tabs.map(([id, label, Icon]) =>
         id === 'yuran-daftar' && review ? (
-          <Review key={id} summary={review} recorded={recorded} />
+          <Review
+            key={id}
+            summary={review}
+            recorded={recorded}
+            onOpenChange={onOpenChange}
+          />
         ) : (
           <a
             key={id}
@@ -138,10 +148,18 @@ export function FloatingSelectionBar({
   recordedIds: PackageId[];
   isVisible: boolean;
 }) {
-  if (useMobile())
+  const { showSheet, open, setOpen } = useSheetLayout();
+  useEffect(() => {
+    // A remembered plan may be cleared in another tab while it is open.
+    if (!ids.length) setOpen(false);
+  }, [ids.length, setOpen]);
+  if (showSheet)
     return (
       <PhoneNav
-        review={ids.length && isVisible ? calculateFeeSummary(ids) : null}
+        review={
+          ids.length && (isVisible || open) ? calculateFeeSummary(ids) : null
+        }
+        onOpenChange={setOpen}
         recorded={recordedIds}
       />
     );

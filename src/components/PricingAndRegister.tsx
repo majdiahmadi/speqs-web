@@ -1,5 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { Copy, MessageCircle, TriangleAlert, Check } from 'lucide-react';
+import {
+  Copy,
+  MessageCircle,
+  TriangleAlert,
+  Check,
+  WifiOff,
+} from 'lucide-react';
+import { useOffline } from './OfflineBanner';
 import {
   PACKAGES,
   ADMIN_CONTACTS,
@@ -41,19 +48,36 @@ export function PricingAndRegister({
   const message = buildRegistrationMessage(ids, paymentMode, recordedIds);
   const draft = useRef<HTMLTextAreaElement>(null);
   const [preview, setPreview] = useState(false);
-  const [copyNotice, setCopyNotice] = useState('');
-  useEffect(() => setCopyNotice(''), [message]);
+  const offline = useOffline();
+  const [copyState, setCopyState] = useState<
+    'idle' | 'busy' | 'done' | 'manual'
+  >('idle');
+  const request = useRef(0);
+  useEffect(() => {
+    setCopyState('idle');
+    return () => {
+      request.current++;
+    };
+  }, [message]);
+  useEffect(() => {
+    if (copyState !== 'done') return;
+    const timer = window.setTimeout(() => setCopyState('idle'), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
   async function copy() {
+    const id = ++request.current;
+    setCopyState('busy');
     try {
       await navigator.clipboard.writeText(message);
-      setCopyNotice('Mesej disalin.');
+      if (id === request.current) setCopyState('done');
     } catch {
+      if (id !== request.current) return;
+      setCopyState('manual');
       setPreview(true);
       requestAnimationFrame(() => {
         draft.current?.focus();
         draft.current?.select();
       });
-      setCopyNotice('Sila salin teks yang dipilih secara manual.');
     }
   }
   return (
@@ -115,7 +139,7 @@ export function PricingAndRegister({
               </button>
             ))}
           </div>
-          <div aria-live="polite">
+          <div className="fee-summary" aria-live="polite">
             {summary.hasSameDayOverlap && (
               <p className="warning">
                 <TriangleAlert size={19} />
@@ -138,9 +162,16 @@ export function PricingAndRegister({
             )}
             {summary.estimatedTotal !== null && (
               <p className="reference">
-                {summary.count === 1
-                  ? `Kadar normal: RM${pricing.normalSingle} (termasuk pendaftaran).`
-                  : `Jumlah yuran: RM${summary.estimatedTotal.toLocaleString('en-MY')} (${summary.count} pakej × RM${pricing.normalSingle}). Termasuk yuran pendaftaran.`}
+                <span className="row">
+                  <strong>Jumlah yuran</strong>
+                  <strong>
+                    RM{summary.estimatedTotal.toLocaleString('en-MY')}
+                  </strong>
+                </span>
+                <small>
+                  {summary.count} pakej × RM{pricing.normalSingle} · Termasuk
+                  pendaftaran
+                </small>
               </p>
             )}
           </div>
@@ -161,21 +192,24 @@ export function PricingAndRegister({
             ))}
           </fieldset>
           {(ids.length > 0 || paymentMode !== 'penuh') && (
-            <label className="remember-plan">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(event) => onRemember(event.target.checked)}
-              />
-              Simpan pilihan pada peranti ini untuk lawatan seterusnya
-            </label>
-          )}
-          {ids.length > 0 && (
-            <PlanExport
-              packageIds={ids}
-              recordedIds={recordedIds}
-              paymentMode={paymentMode}
-            />
+            <div className="plan-tools">
+              <h4>Simpan pelan</h4>
+              <label className="remember-plan">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => onRemember(event.target.checked)}
+                />
+                Ingat pilihan saya pada peranti ini untuk lawatan seterusnya
+              </label>
+              {ids.length > 0 && (
+                <PlanExport
+                  packageIds={ids}
+                  recordedIds={recordedIds}
+                  paymentMode={paymentMode}
+                />
+              )}
+            </div>
           )}
           {storageError && (
             <small role="status">
@@ -183,20 +217,34 @@ export function PricingAndRegister({
               mengurus data yang disimpan.
             </small>
           )}
-          <div className="row">
+          <h4>Hubungi urus setia</h4>
+          <div className="row message-actions">
             <button
               className="link"
               aria-expanded={preview}
-              onClick={() => setPreview(!preview)}
+              onClick={() => {
+                setPreview(!preview);
+                if (copyState === 'manual') setCopyState('idle');
+              }}
             >
               {preview ? 'Tutup mesej' : 'Semak mesej'}
             </button>
-            <button className="doc" onClick={copy}>
-              <Copy size={16} /> Salin mesej
+            <button
+              className="doc"
+              onClick={copy}
+              disabled={copyState === 'busy'}
+            >
+              {copyState === 'done' ? <Check size={18} /> : <Copy size={16} />}
+              {copyState === 'done' ? 'Disalin' : 'Salin mesej'}
             </button>
           </div>
-          <div role="status" className="copy-notice">
-            {copyNotice}
+          <div
+            role="status"
+            className={copyState === 'manual' ? 'copy-notice' : 'sr-only'}
+          >
+            {copyState === 'manual' &&
+              'Sila salin teks yang dipilih secara manual.'}
+            {copyState === 'done' && 'Mesej disalin.'}
           </div>
           {preview && (
             <textarea
@@ -212,6 +260,13 @@ export function PricingAndRegister({
             dan kaedah bayaran akan dikongsi dengan WhatsApp. Anda boleh
             menyuntingnya sebelum menghantar.
           </small>
+          {offline && (
+            <p className="warning offline-help" role="status">
+              <WifiOff size={18} />
+              Tiada sambungan internet. Salin mesej di atas dan hantar melalui
+              WhatsApp apabila sambungan kembali.
+            </p>
+          )}
           <div className="admins">
             {ADMIN_CONTACTS.map((a) => (
               <a

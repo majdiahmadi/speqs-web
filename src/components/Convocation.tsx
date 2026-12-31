@@ -3,6 +3,7 @@ import { PROGRAM_INFO } from '../data/speqsData';
 import { sitePath } from '../utils/sitePath';
 import { ReadingControl, useLowData } from './ReadingControl';
 import { PhotoViewer } from './PhotoViewer';
+import { useOffline } from './OfflineBanner';
 import { MobileRail } from './MobileRail';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -52,6 +53,7 @@ function Player({
 }) {
   const limited = useLowData();
   const [playing, setPlaying] = useState(start);
+  const disconnected = useOffline();
   const [failed, setFailed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -90,6 +92,11 @@ function Player({
             </span>
           </a>
         </div>
+        {disconnected && (
+          <p className="warning" role="status">
+            Sambung semula ke internet untuk menonton rakaman di YouTube.
+          </p>
+        )}
         <div className="film-tools">
           <a
             className="doc"
@@ -219,6 +226,11 @@ function Player({
             </button>
           )}
         </div>
+      )}
+      {disconnected && !offline && !failed && !playing && (
+        <p className="warning" role="status">
+          Sambung semula ke internet untuk memuatkan video.
+        </p>
       )}
       {(offline || failed) && (
         <p role="alert">

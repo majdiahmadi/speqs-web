@@ -1,13 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, Printer } from 'lucide-react';
+import { Check, Download, Printer } from 'lucide-react';
 import type { PaymentMode } from '../data/speqsData';
 import type { StudyPlan } from '../utils/planner';
 import { studyPlan } from '../utils/studyPlan';
 
 export function PlanExport(props: StudyPlan & { paymentMode: PaymentMode }) {
   const plan = studyPlan(props);
-  const [state, setState] = useState<'ready' | 'busy' | 'error'>('ready');
+  const [state, setState] = useState<'ready' | 'busy' | 'started' | 'error'>(
+    'ready',
+  );
+  useEffect(() => {
+    if (state !== 'started') return;
+    const timer = window.setTimeout(() => setState('ready'), 2200);
+    return () => window.clearTimeout(timer);
+  }, [state]);
   async function download() {
     setState('busy');
     try {
@@ -20,7 +27,7 @@ export function PlanExport(props: StudyPlan & { paymentMode: PaymentMode }) {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      setState('ready');
+      setState('started');
     } catch {
       setState('error');
     }
@@ -36,9 +43,18 @@ export function PlanExport(props: StudyPlan & { paymentMode: PaymentMode }) {
   return (
     <>
       <div className="plan-export">
-        <button className="doc" onClick={download} disabled={state === 'busy'}>
-          <Download size={17} />
-          {state === 'busy' ? 'Menyediakan PDF…' : 'Muat turun pelan (PDF)'}
+        <button
+          className="doc"
+          onClick={download}
+          disabled={state === 'busy' || state === 'started'}
+          aria-live="polite"
+        >
+          {state === 'started' ? <Check size={17} /> : <Download size={17} />}
+          {state === 'busy'
+            ? 'Menyediakan PDF…'
+            : state === 'started'
+              ? 'Muat turun dimulakan'
+              : 'Muat turun pelan (PDF)'}
         </button>
         <button className="doc" onClick={print}>
           <Printer size={17} />

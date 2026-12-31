@@ -1,5 +1,6 @@
 import { Headphones, MessageCircle } from 'lucide-react';
 import { ADMIN_CONTACTS } from '../data/speqsData';
+import { useOffline } from './OfflineBanner';
 
 const answers = [
   [
@@ -21,6 +22,7 @@ const answers = [
 ] as const;
 
 export function OnlineHelp() {
+  const offline = useOffline();
   return (
     <section id="bantuan" className="block-section online-help">
       <div className="wrap split">
@@ -35,6 +37,12 @@ export function OnlineHelp() {
           >
             <MessageCircle size={18} /> Minta bantuan melalui WhatsApp
           </a>
+          {offline && (
+            <p className="warning">
+              Tiada internet. Simpan nombor {ADMIN_CONTACTS[0].phoneDisplay}{' '}
+              untuk dihubungi kemudian.
+            </p>
+          )}
         </div>
         <div>
           {answers.map(([question, answer]) => (

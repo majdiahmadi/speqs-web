@@ -1,4 +1,5 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
+import { ImageOff } from 'lucide-react';
 
 // Never delay a cached image or initiate a download for a lazy image.
 function showPlaceholder(image: HTMLImageElement | null) {
@@ -16,6 +17,52 @@ function showPlaceholder(image: HTMLImageElement | null) {
   };
 }
 
-export function MediaImage(props: ComponentPropsWithoutRef<'img'>) {
-  return <img key={props.src} ref={showPlaceholder} {...props} />;
+type Props = ComponentPropsWithoutRef<'img'> & { retry?: boolean };
+
+export function MediaImage(props: Props) {
+  return <ImageAttempt key={props.src} {...props} />;
+}
+
+function ImageAttempt({ retry, onError, ...props }: Props) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!failed) return;
+    const reload = () => setFailed(false);
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
+  }, [failed]);
+  if (failed) {
+    if (retry)
+      return (
+        <div className="photo-error">
+          <p role="status">Foto tidak dapat dimuatkan.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setFailed(false)}
+          >
+            Cuba lagi
+          </button>
+        </div>
+      );
+    return (
+      <span
+        className="media-error"
+        role="img"
+        aria-label={props.alt || 'Imej tidak tersedia'}
+      >
+        <ImageOff size={22} />
+      </span>
+    );
+  }
+  return (
+    <img
+      ref={showPlaceholder}
+      {...props}
+      onError={(event) => {
+        setFailed(true);
+        onError?.(event);
+      }}
+    />
+  );
 }

@@ -1,8 +1,10 @@
 import { sitePath } from '../utils/sitePath';
 import { Brand } from './Navbar';
+import { useOffline } from './OfflineBanner';
 import { ADMIN_CONTACTS, PROGRAM_INFO as info } from '../data/speqsData';
 import { buildWhatsAppUrl } from '../utils/enrollment';
 export function Footer({ home = '' }: { home?: string }) {
+  const offline = useOffline();
   return (
     <footer>
       <div className="wrap">
@@ -33,6 +35,9 @@ export function Footer({ home = '' }: { home?: string }) {
         </div>
         <div>
           <h3>WhatsApp urus setia</h3>
+          {offline && (
+            <small>Hubungi apabila sambungan internet kembali.</small>
+          )}
           {ADMIN_CONTACTS.map((a) => (
             <a
               key={a.id}

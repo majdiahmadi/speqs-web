@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 const phone = window.matchMedia('screen and (max-width: 760px)');
@@ -8,6 +8,13 @@ function subscribe(notify: () => void) {
 }
 export function useMobile() {
   return useSyncExternalStore(subscribe, () => phone.matches);
+}
+
+// Keep the native dialog mounted across a breakpoint until the visitor closes it.
+export function useSheetLayout() {
+  const mobile = useMobile();
+  const [open, setOpen] = useState(false);
+  return { showSheet: mobile || open, open, setOpen };
 }
 
 // Only the grip captures drags. The content keeps native scrolling and zoom.
@@ -26,19 +33,25 @@ export function SheetGrip() {
       onPointerMove={(e) => {
         if (drag.current?.id !== e.pointerId) return;
         const distance = Math.max(0, e.clientY - drag.current.y);
-        e.currentTarget
-          .closest('dialog')
-          ?.style.setProperty('--drag', distance + 'px');
+        const dialog = e.currentTarget.closest('dialog');
+        dialog?.classList.add('dragging');
+        dialog?.style.setProperty('--drag', distance + 'px');
       }}
       onPointerUp={(e) => {
         if (drag.current?.id !== e.pointerId) return;
         const dialog = e.currentTarget.closest('dialog');
-        if (e.clientY - drag.current.y >= 72) dialog?.close();
+        if (e.clientY - drag.current.y >= 72) {
+          dialog?.style.removeProperty('--drag');
+          dialog?.classList.remove('dragging');
+          dialog?.close();
+        }
       }}
       onLostPointerCapture={(e) => {
         if (drag.current?.id !== e.pointerId) return;
         drag.current = null;
-        e.currentTarget.closest('dialog')?.style.removeProperty('--drag');
+        const dialog = e.currentTarget.closest('dialog');
+        dialog?.classList.remove('dragging');
+        dialog?.style.removeProperty('--drag');
       }}
     />
   );
@@ -49,11 +62,13 @@ export function Sheet({
   trigger,
   children,
   className,
+  onOpenChange,
 }: {
   title: string;
   trigger: ReactNode;
   children: ReactNode;
   className: string;
+  onOpenChange: (open: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -64,6 +79,7 @@ export function Sheet({
         aria-haspopup="dialog"
         onClick={() => {
           dialog.current?.showModal();
+          onOpenChange(true);
           dialog.current?.scrollTo(0, 0);
         }}
       >
@@ -71,7 +87,8 @@ export function Sheet({
       </button>
       <dialog
         ref={dialog}
-        className="mobile-sheet"
+        className="mobile-sheet adaptive-sheet"
+        onClose={() => onOpenChange(false)}
         aria-label={title}
         onClick={(e) => {
           if (

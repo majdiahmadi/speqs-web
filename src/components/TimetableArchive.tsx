@@ -22,7 +22,7 @@ import {
   type Session,
 } from '../utils/timetable';
 import { MAX_SEARCH_LENGTH } from '../utils/storage';
-import { Sheet, useMobile } from './MobileSheet';
+import { Sheet, useSheetLayout } from './MobileSheet';
 import '../timetable.css';
 
 const allIds = PACKAGES.map((p) => p.id);
@@ -117,7 +117,7 @@ export function TimetableArchive({
     setDay('');
     setPkg('');
   }
-  const mobile = useMobile();
+  const { showSheet, setOpen } = useSheetLayout();
   const filters = (
     <div className="past-filters">
       <label>
@@ -197,8 +197,9 @@ export function TimetableArchive({
           pensyarah bagi pengambilan baharu dengan urus setia.
         </p>
       </div>
-      {mobile ? (
+      {showSheet ? (
         <Sheet
+          onOpenChange={setOpen}
           title="Tapis jadual"
           className="doc filter-trigger"
           trigger={
