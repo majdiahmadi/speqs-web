@@ -108,7 +108,7 @@ export function Navbar({
         <a href="#banding">Bandingkan pakej</a>
         <a href="#jadual">Jadual kelas</a>
         <a href="#perjalanan">Perjalanan peserta</a>
-        <a href={selectedCount ? '#pilihan' : '#yuran-daftar'}>
+        <a href={selectedCount ? '#pilihan' : '#hubungi'}>
           {selectedCount
             ? 'Pilihan saya (' + selectedCount + ')'
             : 'Hubungi urus setia'}
@@ -148,7 +148,7 @@ export function Navbar({
                   : 'Hubungi Admin'
               }
               className="btn contact"
-              href={selectedCount ? '#pilihan' : '#yuran-daftar'}
+              href={selectedCount ? '#pilihan' : '#hubungi'}
             >
               <MessageCircle size={18} />{' '}
               {selectedCount ? (

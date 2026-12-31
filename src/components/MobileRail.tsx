@@ -59,6 +59,7 @@ export function MobileRail({
     <>
       <Tag
         ref={track}
+        tabIndex={onChange ? 0 : undefined}
         aria-label={label}
         role={list ? undefined : 'group'}
         className={'mobile-rail ' + (className ?? '')}

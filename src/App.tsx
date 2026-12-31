@@ -39,6 +39,10 @@ export default function App() {
   const [plan, setPlan] = useState(() =>
     normalizePlan(initial.packageIds, initial.recordedIds),
   );
+  const [previous, setPrevious] = useState<{
+    plan: typeof plan;
+    paymentMode: PaymentMode;
+  } | null>(null);
   const { packageIds: selectedPackageIds, recordedIds } = plan;
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(
     initial.paymentMode,
@@ -94,6 +98,7 @@ export default function App() {
           return;
         if (!event.newValue) setRemember(false);
         const next = parseStoredSelection(event.newValue);
+        setPrevious(null);
         setPlan(normalizePlan(next.packageIds, next.recordedIds));
         setPaymentMode(next.paymentMode);
       } else if (event.key === THEME_STORAGE_KEY) {
@@ -109,7 +114,9 @@ export default function App() {
 
   useEffect(() => {
     // Keep the phone review available while the last package is still visible.
-    const pricingEl = document.getElementById(mobile ? 'pilihan' : 'yuran-daftar');
+    const pricingEl = document.getElementById(
+      mobile ? 'pilihan' : 'yuran-daftar',
+    );
     if (!pricingEl || typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
@@ -124,7 +131,20 @@ export default function App() {
   }, [mobile]);
 
   function handleTogglePackage(id: PackageId) {
-    setPlan((prev) => toggleCourse(prev, id));
+    updatePlan(toggleCourse(plan, id));
+  }
+
+  function updatePlan(next: typeof plan, mode = paymentMode) {
+    setPrevious({ plan, paymentMode });
+    setPlan(next);
+    setPaymentMode(mode);
+  }
+
+  function undo() {
+    if (!previous) return;
+    setPlan(previous.plan);
+    setPaymentMode(previous.paymentMode);
+    setPrevious(null);
   }
 
   function handleRemember(next: boolean) {
@@ -137,8 +157,7 @@ export default function App() {
   }
 
   function handleClearSelection() {
-    setPlan(normalizePlan([]));
-    setPaymentMode('penuh');
+    updatePlan(normalizePlan([]), 'penuh');
   }
 
   function handleToggleTheme() {
@@ -168,8 +187,8 @@ export default function App() {
         <CurriculumSection
           finder={finder}
           plan={plan}
-          onApply={setPlan}
-          onToggleMode={(id) => setPlan((prev) => toggleMode(prev, id))}
+          onApply={updatePlan}
+          onToggleMode={(id) => updatePlan(toggleMode(plan, id))}
           onTogglePackage={handleTogglePackage}
         />
         <PricingAndRegister
@@ -181,7 +200,8 @@ export default function App() {
           onRemember={handleRemember}
           storageError={storageError}
           paymentMode={paymentMode}
-          onPaymentModeChange={setPaymentMode}
+          onPaymentModeChange={(mode) => updatePlan(plan, mode)}
+          onUndo={previous ? undo : undefined}
         />
 
         <StudentJourney />

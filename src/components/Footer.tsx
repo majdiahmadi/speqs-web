@@ -65,7 +65,8 @@ export function Footer({ home = '' }: { home?: string }) {
               Pilihan pakej, rakaman dan kaedah bayaran disimpan dalam sesi tab
               ini. Jika anda memilih untuk menyimpannya bagi lawatan seterusnya,
               pengguna lain pada pelayar yang sama boleh melihatnya. Tekan
-              “Kosongkan” dalam bahagian Pilihan anda untuk memadamkannya.
+              “Kosongkan” dalam bahagian Pilihan anda untuk memadamkan simpanan. Anda boleh
+              mengundur perubahan terakhir sehingga halaman dimuat semula.
             </p>
             <p>
               Tema, mod bacaan dan tetapan jimat data disimpan dalam pelayar.

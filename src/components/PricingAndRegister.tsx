@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import {
+  Undo2,
   Copy,
   MessageCircle,
   TriangleAlert,
@@ -29,6 +30,7 @@ interface Props {
   selectedPackageIds: PackageId[];
   onTogglePackage: (id: PackageId) => void;
   onClearSelection: () => void;
+  onUndo?: () => void;
   paymentMode: PaymentMode;
   onPaymentModeChange: (mode: PaymentMode) => void;
 }
@@ -40,6 +42,7 @@ export function PricingAndRegister({
   recordedIds,
   onTogglePackage,
   onClearSelection,
+  onUndo,
   paymentMode,
   onPaymentModeChange,
 }: Props) {
@@ -85,42 +88,31 @@ export function PricingAndRegister({
       <div className="wrap split">
         <div>
           <h2>Yuran dan pendaftaran</h2>
-          <p className="lead">
-            <Intake />.{' '}
-            {info.intakeStatus === 'closed'
-              ? 'Hubungi urus setia untuk bertanya tentang ambilan seterusnya.'
-              : 'Hubungi urus setia melalui WhatsApp untuk mengesahkan tarikh kelas, yuran dan pautan pendaftaran.'}
+          <p className="fee-intake">
+            <Intake />
           </p>
-          <div className="normal-price-box">
-            <span className="normal-price-label">{pricing.label}</span>
-            <p className="normal-price-amount">
-              RM{pricing.normalSingle}
-              <small>1 pakej (termasuk yuran pendaftaran)</small>
-            </p>
-            <p className="normal-price-note">
-              Merangkumi pengajian 16 minggu, nota PDF percuma, rakaman kuliah
-              dan majlis konvokesyen khas. Bayaran secara ansuran (
-              {info.installmentCount} kali) juga tersedia. Sahkan tarikh bayaran
-              dengan urus setia.
-            </p>
-          </div>
-          <h3>Selepas mendaftar</h3>
-          <p>
-            Semak e-mel pengesahan, termasuk folder spam. Sertai kumpulan
-            WhatsApp bagi setiap pakej yang anda ambil.
+          <p className="fee-unit">
+            RM{pricing.normalSingle} setiap pakej, termasuk pendaftaran.
           </p>
-          <p>
-            Jika memilih ansuran, bayaran pertama dikira sebagai salah satu
-            daripada tiga kali bayaran. Urus setia akan berkongsi pautan bayaran
-            seterusnya dalam kumpulan WhatsApp selepas minggu pertama kuliah.
-          </p>
-          <a className="doc" href="#perjalanan">
-            Lihat perjalanan peserta
-          </a>
         </div>
         <div className="panel" id="pilihan">
-          <div className="row">
-            <h3>Pilihan anda</h3>
+          <div className="row plan-heading">
+            <h3 id="plan-heading" tabIndex={-1}>
+              Pilihan anda
+            </h3>
+            {onUndo && (
+              <button
+                className="doc"
+                onClick={() => {
+                  onUndo();
+                  document
+                    .getElementById('plan-heading')
+                    ?.focus({ preventScroll: true });
+                }}
+              >
+                <Undo2 size={16} /> Undur
+              </button>
+            )}
             {(ids.length > 0 || paymentMode !== 'penuh') && (
               <button className="link" onClick={onClearSelection}>
                 Kosongkan
@@ -191,33 +183,7 @@ export function PricingAndRegister({
               </label>
             ))}
           </fieldset>
-          {(ids.length > 0 || paymentMode !== 'penuh') && (
-            <div className="plan-tools">
-              <h4>Simpan pelan</h4>
-              <label className="remember-plan">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(event) => onRemember(event.target.checked)}
-                />
-                Ingat pilihan saya pada peranti ini untuk lawatan seterusnya
-              </label>
-              {ids.length > 0 && (
-                <PlanExport
-                  packageIds={ids}
-                  recordedIds={recordedIds}
-                  paymentMode={paymentMode}
-                />
-              )}
-            </div>
-          )}
-          {storageError && (
-            <small role="status">
-              Storan pelayar tidak tersedia. Semak tetapan pelayar untuk
-              mengurus data yang disimpan.
-            </small>
-          )}
-          <h4>Hubungi urus setia</h4>
+          <h4 id="hubungi">Pertanyaan WhatsApp</h4>
           <div className="row message-actions">
             <button
               className="link"
@@ -256,9 +222,8 @@ export function PricingAndRegister({
             />
           )}
           <small className="draft-notice">
-            Apabila anda membuka WhatsApp, draf yang mengandungi pilihan pakej
-            dan kaedah bayaran akan dikongsi dengan WhatsApp. Anda boleh
-            menyuntingnya sebelum menghantar.
+            WhatsApp akan menerima draf pilihan pakej dan kaedah bayaran. Anda
+            boleh menyuntingnya sebelum menghantar.
           </small>
           {offline && (
             <p className="warning offline-help" role="status">
@@ -271,7 +236,7 @@ export function PricingAndRegister({
             {ADMIN_CONTACTS.map((a) => (
               <a
                 className="btn admin-btn"
-                aria-label={'WhatsApp ' + a.name + ' ' + a.phoneDisplay}
+                aria-label={'Buka WhatsApp ' + a.name + ' ' + a.phoneDisplay}
                 key={a.id}
                 href={buildWhatsAppUrl(
                   a.phoneRaw,
@@ -284,7 +249,7 @@ export function PricingAndRegister({
               >
                 <MessageCircle size={18} />
                 <span>
-                  {a.name}
+                  Buka WhatsApp · {a.name}
                   <small className="admin-phone">{a.phoneDisplay}</small>
                 </span>
               </a>
@@ -293,8 +258,64 @@ export function PricingAndRegister({
           <small>
             {info.intakeStatus === 'closed'
               ? 'Tanya urus setia tentang ambilan seterusnya.'
-              : 'Hantar mesej kepada urus setia untuk mendapatkan pautan pendaftaran rasmi.'}
+              : info.intakeStatus === 'enquiries'
+                ? 'Tarikh kelas dan tarikh tutup pendaftaran belum disahkan. Hubungi urus setia untuk maklumat terkini.'
+                : 'Minta pengesahan jadual, yuran dan pautan pendaftaran rasmi.'}
           </small>
+          {(ids.length > 0 || paymentMode !== 'penuh') && (
+            <div className="plan-tools">
+              <h4>Simpan pelan</h4>
+              <label className="remember-plan">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => onRemember(event.target.checked)}
+                />
+                Ingat pilihan saya pada peranti ini untuk lawatan seterusnya
+              </label>
+              {ids.length > 0 && (
+                <PlanExport
+                  packageIds={ids}
+                  recordedIds={recordedIds}
+                  paymentMode={paymentMode}
+                />
+              )}
+            </div>
+          )}
+          {storageError && (
+            <small role="status">
+              Storan pelayar tidak tersedia. Semak tetapan pelayar untuk
+              mengurus data yang disimpan.
+            </small>
+          )}
+        </div>
+        <div className="fee-details">
+          <div className="normal-price-box">
+            <span className="normal-price-label">{pricing.label}</span>
+            <p className="normal-price-amount">
+              RM{pricing.normalSingle}
+              <small>1 pakej (termasuk yuran pendaftaran)</small>
+            </p>
+            <p className="normal-price-note">
+              Merangkumi pengajian 16 minggu, nota PDF percuma, rakaman kuliah
+              dan majlis konvokesyen khas. Bayaran secara ansuran (
+              {info.installmentCount} kali) juga tersedia. Sahkan tarikh bayaran
+              dengan urus setia.
+            </p>
+          </div>
+          <h3>Selepas mendaftar</h3>
+          <p>
+            Semak e-mel pengesahan, termasuk folder spam. Sertai kumpulan
+            WhatsApp bagi setiap pakej yang anda ambil.
+          </p>
+          <p>
+            Jika memilih ansuran, bayaran pertama dikira sebagai salah satu
+            daripada tiga kali bayaran. Urus setia akan berkongsi pautan bayaran
+            seterusnya dalam kumpulan WhatsApp selepas minggu pertama kuliah.
+          </p>
+          <a className="doc" href="#perjalanan">
+            Lihat perjalanan peserta
+          </a>
         </div>
       </div>
     </section>
