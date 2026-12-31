@@ -6,10 +6,17 @@ import {
   ChevronDown,
   Images,
   Maximize2,
+  MessageCircle,
+  ZoomIn,
+  ZoomOut,
   X,
   Quote,
 } from 'lucide-react';
-import { PROGRAM_INFO, TESTIMONIALS as quotes } from '../data/speqsData';
+import {
+  PROGRAM_INFO,
+  TESTIMONIALS as quotes,
+  type TestimonialItem,
+} from '../data/speqsData';
 import {
   ARCHIVE_ONLY_PHOTOS,
   TESTIMONIAL_MEMORY_IDS,
@@ -85,55 +92,122 @@ function CeremonyMemories() {
   );
 }
 
-function ParticipantPost({
-  file,
-  transcript,
-}: {
-  file: string;
-  transcript: string;
-}) {
+const zoomLevels = [100, 125, 150, 200, 250];
+
+function ParticipantPost({ story }: { story: TestimonialItem }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const src = sitePath(file);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const chat = story.source === 'whatsapp';
+  const title = chat ? 'Mesej asal WhatsApp' : 'Hantaran peserta';
+  const src = sitePath(story.postImage);
+  const transcript = story.segments.map((segment) => segment.text).join('');
+
+  function resize(next: number) {
+    const area = viewport.current;
+    const ratio = zoomLevels[next] / zoomLevels[zoom];
+    const x = (area?.scrollLeft ?? 0) * ratio;
+    const y = (area?.scrollTop ?? 0) * ratio;
+    setZoom(next);
+    requestAnimationFrame(() => area?.scrollTo(x, y));
+  }
+
   return (
     <>
       <button
         type="button"
         className="participant-post"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          setFailed(false);
+          dialog.current?.showModal();
+          viewport.current?.scrollTo(0, 0);
+        }}
       >
-        <img loading="lazy" width="610" height="968" src={src} alt="" />
-        <span>
-          Lihat hantaran peserta <Maximize2 size={16} />
-        </span>
+        {chat ? (
+          <MessageCircle size={19} aria-hidden="true" />
+        ) : (
+          <img loading="lazy" width="610" height="968" src={src} alt="" />
+        )}
+        {chat ? 'Lihat mesej asal' : 'Lihat hantaran peserta'}
+        <Maximize2 size={16} aria-hidden="true" />
       </button>
       <dialog
         className="post-viewer"
-        aria-label="Hantaran peserta di Facebook"
+        aria-labelledby="post-title"
         ref={dialog}
+        onClose={() => setZoom(0)}
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}
       >
-        <div className="row">
-          <strong>Hantaran peserta</strong>
+        <div className="post-bar">
+          <strong id="post-title">{title}</strong>
           <button
             type="button"
             className="icon-btn"
-            aria-label="Tutup hantaran"
+            aria-label={chat ? 'Tutup mesej' : 'Tutup hantaran'}
             onClick={() => dialog.current?.close()}
           >
             <X />
           </button>
         </div>
-        <img
-          loading="lazy"
-          src={src}
-          width="610"
-          height="968"
-          alt={transcript + ' Foto sijil penyertaan Pakej B 2026.'}
-        />
-        <span className="sr-only">Nama peserta dan tandatangan dirahsiakan.</span>
+        <div
+          className="post-content"
+          ref={viewport}
+          role="region"
+          aria-label={story.sourceLabel}
+          tabIndex={0}
+        >
+          {failed ? (
+            <p role="status">
+              Imej tidak dapat dimuatkan. {transcript} {story.context}
+            </p>
+          ) : (
+            <img
+              loading="lazy"
+              src={src}
+              style={{ width: zoomLevels[zoom] + '%' }}
+              onError={() => setFailed(true)}
+              alt={
+                chat
+                  ? [transcript, story.context].filter(Boolean).join(' ')
+                  : transcript + ' Foto sijil penyertaan Pakej B 2026.'
+              }
+            />
+          )}
+        </div>
+        {!failed && (
+          <div className="post-zoom" role="group" aria-label="Zum imej">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Kecilkan imej"
+              disabled={zoom === 0}
+              onClick={() => resize(zoom - 1)}
+            >
+              <ZoomOut />
+            </button>
+            <button
+              type="button"
+              aria-label={zoomLevels[zoom] + '% · Tetapkan semula zum'}
+              title="Tetapkan semula zum"
+              onClick={() => resize(0)}
+            >
+              <span aria-live="polite">{zoomLevels[zoom]}%</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Besarkan imej"
+              disabled={zoom === zoomLevels.length - 1}
+              onClick={() => resize(zoom + 1)}
+            >
+              <ZoomIn />
+            </button>
+          </div>
+        )}
       </dialog>
     </>
   );
@@ -191,6 +265,9 @@ export function Testimonials() {
                     )
                   : quote.excerpt}
               </blockquote>
+              {expanded && quote.context && (
+                <p className="story-context">{quote.context}</p>
+              )}
               <figcaption>
                 {quote.intakeLabel} · {quote.packageBadge}
                 <small>{quote.sourceLabel}</small>
@@ -206,14 +283,7 @@ export function Testimonials() {
             {expanded ? 'Ringkaskan' : 'Baca selanjutnya'}{' '}
             <ChevronDown size={18} />
           </button>
-          {quote.postImage && (
-            <ParticipantPost
-              file={quote.postImage}
-              transcript={quote.segments
-                .map((segment) => segment.text)
-                .join('')}
-            />
-          )}
+          <ParticipantPost key={quote.id} story={quote} />
         </div>
         <CeremonyMemories />
       </div>

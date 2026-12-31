@@ -12,10 +12,35 @@ describe('Participant stories', () => {
   });
 
   it('shows the redacted post with the matching Facebook feedback only', () => {
-    const attachments = TESTIMONIALS.filter((item) => item.postImage);
+    const attachments = TESTIMONIALS.filter(
+      (item) => item.source === 'facebook',
+    );
     expect(attachments).toHaveLength(1);
     expect(attachments[0].id).toBe('sijil-2026');
     expect(attachments[0].postImage).toBe('images/perkongsian-peserta.webp');
+  });
+
+  it('associates each April 2025 chat with its own message', () => {
+    const chats = TESTIMONIALS.filter((item) => item.source === 'whatsapp');
+    expect(chats.map(({ id, postImage }) => [id, postImage])).toEqual([
+      ['t1', 'images/speqs-2025-abcd.png'],
+      ['t2', 'images/speqs-2025-b-pensyarah.png'],
+      ['t3', 'images/speqs-2025-b-rakaman.png'],
+      ['t4', 'images/speqs-2025-d.png'],
+    ]);
+    for (const chat of chats) {
+      expect(chat.intakeLabel).toContain('April 2025');
+      expect(chat.sourceLabel).toContain('WhatsApp');
+      const text = chat.segments.map((part) => part.text).join('');
+      expect(text).not.toMatch(/(?:\d[ +()-]*){9}/);
+    }
+  });
+
+  it('preserves suggestions and caveats alongside the positive excerpts', () => {
+    const study = TESTIMONIALS.find((item) => item.id === 't3')!;
+    const admin = TESTIMONIALS.find((item) => item.id === 't4')!;
+    expect(study.context).toContain('Tajwid Lanjutan');
+    expect(admin.segments[0].text).toContain('rakaman yang lewat dikongsi');
   });
 
   it('keeps the personal Facebook story separate from the faculty highlights', () => {

@@ -44,7 +44,9 @@ export interface TestimonialSegment {
 
 export interface TestimonialItem {
   excerpt: string;
-  postImage?: string;
+  source: 'facebook' | 'whatsapp';
+  postImage: string;
+  context?: string;
   id: string;
   packageBadge: string;
   intakeLabel: string;
@@ -591,6 +593,7 @@ export const PACKAGES: SpeqsPackage[] = [
 export const TESTIMONIALS: TestimonialItem[] = [
   {
     id: 'sijil-2026',
+    source: 'facebook',
     postImage: 'images/perkongsian-peserta.webp',
     intakeLabel: 'Peserta SPeQS 2026',
     packageBadge: 'Pakej B',
@@ -604,6 +607,10 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't1',
+    source: 'whatsapp',
+    postImage: 'images/speqs-2025-abcd.png',
+    context:
+      'Peserta ini turut berkongsi cara beliau mengulang kaji melalui rakaman dan berterima kasih kepada urus setia yang menyediakan bahan pembelajaran.',
     excerpt:
       'Walaupun kita tidak bersua muka sepanjang pengajian ini, diharap semoga kita bersama-sama di syurga Allah SWT nanti, insya-Allah.',
     packageBadge: 'Pakej A, B, C & D',
@@ -618,6 +625,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't2',
+    source: 'whatsapp',
+    postImage: 'images/speqs-2025-b-pensyarah.png',
     excerpt:
       'Sudah tentu saya dapat menikmati ilmu-ilmu Quran dan Sunnah. Semoga saya dapat mengikuti kursus ilmu di masa akan datang. Wassalam.',
     packageBadge: 'Pakej B',
@@ -631,6 +640,10 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     id: 't3',
+    source: 'whatsapp',
+    postImage: 'images/speqs-2025-b-rakaman.png',
+    context:
+      'Peserta ini juga berharap agar lebih banyak masa diberikan untuk mendalami tajwid, walaupun subjek Tajwid Lanjutan sudah ditawarkan.',
     excerpt:
       'Walaupun saya kadang-kadang terlepas kelas kerana komitmen, tetapi alhamdulillah rakaman banyak membantu.',
     packageBadge: 'Pakej B',
@@ -642,20 +655,22 @@ export const TESTIMONIALS: TestimonialItem[] = [
       },
       { text: 'إن هذا لرزقنا ما له من نفاد', arabic: true },
       {
-        text: '. Walaupun saya kadang-kadang terlepas kelas kerana komitmen, tetapi alhamdulillah rakaman banyak membantu. Akhir kalam, terima kasih kepada sahabat jauh saya Kak Norazizah dari Sarawak yang menggesa saya untuk belajar di sini. Alhamdulillah dengan izin Allah dapat saya bersama-sama kalian mencari ilmu yang bermanfaat untuk disebarkan.',
+        text: '. Walaupun saya kadang-kadang terlepas kelas kerana komitmen, tetapi alhamdulillah rakaman banyak membantu. […] Akhir kalam, terima kasih kepada sahabat jauh saya […] yang menggesa saya untuk belajar di sini. Alhamdulillah dengan izin Allah dapat saya bersama-sama kalian mencari ilmu yang bermanfaat untuk disebarkan.',
       },
     ],
   },
   {
     id: 't4',
+    source: 'whatsapp',
+    postImage: 'images/speqs-2025-d.png',
     excerpt:
-      'Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama. Bagi saya, ia ada peningkatan berbanding sesi lepas.',
+      'Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama.',
     packageBadge: 'Pakej D',
     intakeLabel: 'Peserta SPeQS Ambilan April 2025',
     sourceLabel: 'Kumpulan WhatsApp Pakej D SPeQS 2025',
     segments: [
       {
-        text: 'Saya ingin merakamkan ucapan terima kasih kepada FPQS kerana telah menganjurkan Program SPeQS secara dalam talian. Ia memberi peluang kepada pencari ilmu untuk mengikuti program walaupun berada jauh dari USIM. Topik-topik yang diajar juga amat bermanfaat kepada peserta. Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama. Bagi saya, ia ada peningkatan berbanding sesi lepas.',
+        text: 'Saya ingin merakamkan ucapan terima kasih kepada FPQS kerana telah menganjurkan Program SPeQS secara dalam talian. Ia memberi peluang kepada pencari ilmu untuk mengikuti program walaupun berada jauh dari USIM. Topik-topik yang diajar juga amat bermanfaat kepada peserta. Untuk sesi kali ini, rakaman dikongsi awal, kadang-kadang pada hari yang sama. Ia berbeza dengan sesi lepas. Jika ada rakaman yang lewat dikongsi, kita perlu memahami bahawa pihak Admin juga mempunyai tugas hakiki yang lain. Apa-apa pun kekalkan momentum dan tingkatkan usaha untuk menyantuni semua peserta. Walau bagaimanapun, ia tidak dapat memuaskan hati semua. Berlapang dada dengan segala kekurangan. Bagi saya, ia ada peningkatan berbanding sesi lepas.',
       },
     ],
   },
