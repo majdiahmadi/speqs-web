@@ -141,38 +141,53 @@ export function normalizeSearchText(input: string): string {
     .replace(/[’‘'"]/g, '');
 }
 
+// Match terms within one field. A title in one subject must not complete
+// a different subject's title (e.g. Asas Takhrij and Tajwid Lanjutan).
+function searchable(text: string) {
+  return normalizeSearchText(text)
+    .replace(/\b(?:al ?quran|qur an|koran)\b/g, 'quran')
+    .replace(/\b(?:hadeeth|hadits|hadisth)\b/g, 'hadis')
+    .replace(/\b(?:qiraah|kiraat)\b/g, 'qiraat')
+    .replace(/\b(?:e mel|email)\b/g, 'emel')
+    .replace(/\b(?:pautan|link)\b/g, 'pautan')
+    .replace(/\b(?:konvo|konvokesyen)\b/g, 'konvokesyen')
+    .replace(/\b(?:yuran|bayaran|harga)\b/g, 'bayar');
+}
+
+export function matchesSearch(query: string, ...fields: string[]) {
+  const terms = searchable(sanitizeSearchQuery(query).trim())
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!terms.length) return false;
+  const specific = terms.filter(
+    (t) => !['kelas', 'kursus', 'subjek', 'dan'].includes(t),
+  );
+  const required = specific.length ? specific : terms;
+  return fields.some((field) => {
+    const text = searchable(field);
+    return required.every((t) =>
+      t.length === 1 ? text.split(/\s+/).includes(t) : text.includes(t),
+    );
+  });
+}
+
 export function filterPackagesByQueryAndDay(
   packages: SpeqsPackage[],
   dayFilter: 'semua' | ScheduleDay,
   query: string,
 ): SpeqsPackage[] {
-  const normalizedQuery = normalizeSearchText(
-    sanitizeSearchQuery(query).trim(),
-  );
-
   return packages.filter((pkg) => {
-    if (dayFilter !== 'semua' && pkg.day !== dayFilter) {
-      return false;
-    }
-
-    if (!normalizedQuery) {
-      return true;
-    }
-
-    const searchableText = [
-      pkg.label,
-      pkg.dayLabel,
-      pkg.summary,
-      ...pkg.subjects.flatMap((subject) => [
-        subject.title,
-        subject.synopsis,
-        ...subject.topics,
-      ]),
-    ]
-      .map(normalizeSearchText)
-      .join(' ');
-
-    return searchableText.includes(normalizedQuery);
+    if (dayFilter !== 'semua' && pkg.day !== dayFilter) return false;
+    return (
+      !query.trim() ||
+      matchesSearch(
+        query,
+        pkg.label,
+        pkg.dayLabel,
+        ...pkg.subjects.flatMap((s) => [s.title, s.synopsis, ...s.topics]),
+        ...pkg.summary.split(/,| dan /),
+      )
+    );
   });
 }
 
@@ -180,10 +195,51 @@ export function subjectMatchesQuery(
   subjectTitle: string,
   topics: string[],
   query: string,
-): boolean {
-  const normalizedQuery = normalizeSearchText(query.trim());
-  if (!normalizedQuery) return false;
-  return [subjectTitle, ...topics].some((text) =>
-    normalizeSearchText(text).includes(normalizedQuery),
+) {
+  return matchesSearch(query, subjectTitle, ...topics);
+}
+
+export function subjectEnquiry(pkg: SpeqsPackage, index: number) {
+  const subject = pkg.subjects[index];
+  const intake =
+    PROGRAM_INFO.intakeStatus === 'closed'
+      ? 'ambilan seterusnya'
+      : 'ambilan ' + PROGRAM_INFO.inquiryIntake;
+  return (
+    'Assalamualaikum, saya ingin bertanya tentang subjek ' +
+    subject.title +
+    ' (' +
+    pkg.label +
+    ', ' +
+    pkg.day +
+    ') bagi ' +
+    intake +
+    ' SPeQS. Apakah asas yang diperlukan dan bilakah kelas dijadualkan? Terima kasih.'
   );
+}
+
+export function overlapAdvice(summary: FeeSummary, recordings: PackageId[]) {
+  return summary.overlapDays
+    .map((day) => {
+      const items = summary.selectedPackages.filter((p) => p.day === day);
+      const live = items.find((p) => !recordings.includes(p.id));
+      const replay = items
+        .filter((p) => recordings.includes(p.id))
+        .map((p) => p.id);
+      return (
+        'Pakej ' +
+        items.map((p) => p.id).join(', ') +
+        ' pada hari ' +
+        day +
+        ' mungkin bertembung. ' +
+        (live
+          ? 'Pelan anda memilih ' +
+            live.label +
+            ' secara langsung dan Pakej ' +
+            replay.join(', ') +
+            ' melalui rakaman.'
+          : 'Semua kelas pada hari ini dipilih sebagai rakaman.')
+      );
+    })
+    .join(' ');
 }

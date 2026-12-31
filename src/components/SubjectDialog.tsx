@@ -1,3 +1,7 @@
+import { learningGoal } from '../data/learning';
+import { LECTURERS, ADMIN_CONTACTS } from '../data/speqsData';
+import { archiveId, profileHistory } from '../utils/timetable';
+import { MessageCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
   ArrowLeft,
@@ -12,7 +16,7 @@ import {
   type PackageId,
   type SpeqsPackage,
 } from '../data/speqsData';
-import { subjectMatchesQuery } from '../utils/enrollment';
+import { subjectEnquiry, subjectMatchesQuery } from '../utils/enrollment';
 import { ShareLink } from './ShareLink';
 import { SheetGrip } from './MobileSheet';
 
@@ -38,6 +42,10 @@ export function SubjectDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const subject = pkg.subjects[subjectIndex];
   const total = pkg.subjects.length;
+  const related = LECTURERS.filter((person) =>
+    person.subjects.includes(subject.id),
+  );
+  const contact = ADMIN_CONTACTS[0];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -120,6 +128,10 @@ export function SubjectDialog({
           <h3>Sinopsis kursus</h3>
           <p className="subject-dialog-synopsis">{subject.synopsis}</p>
 
+          <div className="learning-goal">
+            <h3>Fokus pembelajaran</h3>
+            <p>{learningGoal(subject.id)}</p>
+          </div>
           <h3>Kandungan kursus ({subject.topics.length} topik)</h3>
           <ol className="subject-dialog-topics">
             {subject.topics.map((topic) => (
@@ -133,11 +145,71 @@ export function SubjectDialog({
             ))}
           </ol>
 
+          <details className="subject-staff" key={subject.id}>
+            <summary>
+              Pengajar bidang berkaitan ({related.length})
+              <span aria-hidden="true">+</span>
+            </summary>
+            <small>
+              Senarai ini berdasarkan bidang kepakaran. Tugasan bagi ambilan
+              baharu belum disahkan.
+            </small>
+            {related.map((person) => {
+              const past = profileHistory(person.id);
+              return (
+                <div key={person.id}>
+                  <strong>{person.name}</strong>
+                  <small>{person.expertise}</small>
+                  {past.count > 0 && (
+                    <a
+                      className="doc"
+                      href={'#' + archiveId + '/' + person.id}
+                      aria-label={'Jadual 2026 untuk ' + person.name}
+                      onClick={(event) => {
+                        if (
+                          event.ctrlKey ||
+                          event.metaKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        )
+                          return;
+                        if (location.hash === event.currentTarget.hash)
+                          history.replaceState(
+                            history.state,
+                            '',
+                            location.pathname + location.search,
+                          );
+                        dialogRef.current?.close();
+                      }}
+                    >
+                      Jadual 2026 · {past.count} sesi <ArrowRight size={15} />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </details>
           <p className="subject-dialog-note">
             Kelas dalam talian hujung minggu (16 minggu) · Nota PDF percuma ·
             Rakaman kuliah disediakan · Tanpa peperiksaan.
           </p>
 
+          <a
+            className="doc subject-contact"
+            target="_blank"
+            rel="noreferrer"
+            href={
+              contact.whatsappBaseUrl +
+              '?text=' +
+              encodeURIComponent(subjectEnquiry(pkg, subjectIndex))
+            }
+          >
+            <MessageCircle size={18} /> Tanya tentang subjek ini di WhatsApp
+          </a>
+          <small>
+            Draf mesej menyertakan nama subjek dan pakej. Anda boleh
+            menyuntingnya sebelum menghantar kepada {contact.name}.
+          </small>
           <ShareLink
             key={subject.id}
             fragment={'sinopsis-' + subject.id}

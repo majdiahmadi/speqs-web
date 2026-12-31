@@ -10,7 +10,11 @@ import {
 } from 'lucide-react';
 import { Sheet, useSheetLayout } from './MobileSheet';
 import type { PackageId } from '../data/speqsData';
-import { calculateFeeSummary, type FeeSummary } from '../utils/enrollment';
+import {
+  calculateFeeSummary,
+  overlapAdvice,
+  type FeeSummary,
+} from '../utils/enrollment';
 
 const tabs = [
   ['atas', 'Utama', House],
@@ -57,8 +61,7 @@ function Review({
       {summary.hasSameDayOverlap && (
         <p className="warning">
           <TriangleAlert size={19} />
-          Kelas pada hari {summary.overlapDays.join(' dan ')} mungkin
-          bertembung. Sahkan waktu dengan urus setia.
+          {overlapAdvice(summary, recorded)} Sahkan waktu dengan urus setia.
         </p>
       )}
       <div className="row review-total">

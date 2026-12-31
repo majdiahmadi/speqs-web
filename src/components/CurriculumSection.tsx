@@ -1,3 +1,4 @@
+import { LearningGuide } from './LearningGuide';
 import { useEffect, useState } from 'react';
 import {
   List,
@@ -32,7 +33,7 @@ import { Compare, Timetable } from './StudyTools';
 import { ShareLink } from './ShareLink';
 import { GuideFiles } from './GuideFiles';
 import { SubjectDialog } from './SubjectDialog';
-import type { StudyPlan } from '../utils/planner';
+import { comparisonPair, type StudyPlan } from '../utils/planner';
 const views = [
   { id: 'pakej-topik', label: 'Senarai', Icon: List },
   { id: 'banding', label: 'Bandingkan', Icon: Columns2 },
@@ -40,6 +41,7 @@ const views = [
 ];
 function currentView() {
   if (!location.hash) return 'pakej-topik';
+  if (comparisonPair(location.hash)) return 'banding';
   if (
     location.hash === '#' + archiveId ||
     location.hash.startsWith('#' + archiveId + '/')
@@ -67,6 +69,9 @@ export function CurriculumSection({
     visit: number;
     profileId?: string;
   }>({ visit: 0 });
+  const [sharedPair, setSharedPair] = useState(() =>
+    comparisonPair(location.hash),
+  );
   const [day, setDay] = useState<'semua' | ScheduleDay>('semua');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<PackageId[]>([]);
@@ -83,6 +88,12 @@ export function CurriculumSection({
       setActiveSubject(null);
       const next = currentView();
       if (next) setView(next);
+      if (next === 'banding') {
+        const pair = comparisonPair(location.hash);
+        setSharedPair(pair);
+        setDestination(pair ? { id: 'banding' } : null);
+        return;
+      }
       if (next === archiveId) {
         const profileId = LECTURERS.find(
           (person) =>
@@ -161,6 +172,9 @@ export function CurriculumSection({
           Pilih mengikut minat dan masa anda. Jika sudah ada asas, anda boleh
           terus menyertai pakej lain tanpa mengambil Pakej A.
         </p>
+        <LearningGuide
+          openSubject={(pkgId, index) => setActiveSubject({ pkgId, index })}
+        />
         <div className="study-nav">
           <span className="planner-target" id="banding" />
           <span className="planner-target" id="jadual" />
@@ -201,6 +215,8 @@ export function CurriculumSection({
           />
         ) : view === 'banding' ? (
           <Compare
+            key={sharedPair?.join()}
+            initialPair={sharedPair}
             plan={plan}
             onTogglePackage={toggle}
             onOpenSubject={(pkgId, index) => setActiveSubject({ pkgId, index })}
@@ -252,7 +268,12 @@ export function CurriculumSection({
                 )}
               </div>
             </div>
-            <p className="sr-only" role="status">
+            <p
+              className={
+                query.trim() && results.length ? 'search-count' : 'sr-only'
+              }
+              role="status"
+            >
               {results.length} pakej ditemui
             </p>
             {!results.length && (
@@ -340,7 +361,11 @@ export function CurriculumSection({
                             }
                           >
                             <span className="subject-btn-title">
-                              {sub.title}
+                              {subjectMatchesQuery(sub.title, [], query) ? (
+                                <mark>{sub.title}</mark>
+                              ) : (
+                                sub.title
+                              )}
                             </span>
                             <span className="subject-btn-cue">
                               Sinopsis · {sub.topics.length} topik{' '}
@@ -391,9 +416,25 @@ export function CurriculumSection({
               subjectIndex={activeSubject.index}
               chosen={ids.includes(pkg.id)}
               query={query}
-              onNavigate={(index) => setActiveSubject({ pkgId: pkg.id, index })}
+              onNavigate={(index) => {
+                if (location.hash.startsWith('#sinopsis-'))
+                  history.replaceState(
+                    history.state,
+                    '',
+                    '#sinopsis-' + pkg.subjects[index].id,
+                  );
+                setActiveSubject({ pkgId: pkg.id, index });
+              }}
               onTogglePackage={toggle}
-              onClose={() => setActiveSubject(null)}
+              onClose={() => {
+                if (location.hash.startsWith('#sinopsis-'))
+                  history.replaceState(
+                    history.state,
+                    '',
+                    '#subjek-' + pkg.subjects[activeSubject.index].id,
+                  );
+                setActiveSubject(null);
+              }}
             />
           );
         })()}

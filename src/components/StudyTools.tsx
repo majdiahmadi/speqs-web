@@ -1,3 +1,4 @@
+import { ShareLink } from './ShareLink';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -33,15 +34,21 @@ function Pick({ id, plan, onTogglePackage }: { id: PackageId } & Props) {
 }
 
 export function Compare({
+  initialPair,
   plan,
   onTogglePackage,
   onOpenSubject,
-}: Props & { onOpenSubject?: (pkgId: PackageId, index: number) => void }) {
-  const [pair, setPair] = useState<PackageId[]>(() =>
-    [...new Set([...plan.packageIds, ...PACKAGES.map((p) => p.id)])].slice(
-      0,
-      2,
-    ),
+}: Props & {
+  initialPair?: [PackageId, PackageId];
+  onOpenSubject?: (pkgId: PackageId, index: number) => void;
+}) {
+  const [pair, setPair] = useState<PackageId[]>(
+    () =>
+      initialPair ??
+      [...new Set([...plan.packageIds, ...PACKAGES.map((p) => p.id)])].slice(
+        0,
+        2,
+      ),
   );
   const clashes = historicalClashes(pair);
   const courses = pair.map((id) => byId[id]);
@@ -75,6 +82,12 @@ export function Compare({
           </div>
         ))}
       </div>
+      <ShareLink
+        key={pair.join()}
+        fragment={'banding-' + pair.join('-')}
+        label="Kongsi perbandingan"
+        title={courses.map((c) => c.label).join(' dan ')}
+      />
       <h4>Fokus pembelajaran</h4>
       <div className="pair">
         {courses.map((p) => (
@@ -153,6 +166,36 @@ export function Timetable({
         yang sama ditandakan sebagai rakaman. Sahkan waktu sebenar dengan urus
         setia.
       </p>
+      <details className="mode-guide">
+        <summary>
+          Langsung atau rakaman?<span aria-hidden="true">+</span>
+        </summary>
+        <dl>
+          <div>
+            <dt>
+              <Radio size={18} /> Langsung
+            </dt>
+            <dd>
+              Masuk melalui pautan kelas pada waktu yang ditetapkan. Pilih satu
+              kelas langsung setiap hari jika waktunya bertembung.
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <MonitorPlay size={18} /> Rakaman
+            </dt>
+            <dd>
+              Tonton selepas urus setia berkongsi rakaman dalam kumpulan pakej.
+              Sesuai jika waktu kelas bertembung atau anda bekerja pada hujung
+              minggu.
+            </dd>
+          </div>
+        </dl>
+        <small>
+          Anda boleh menukar pilihan di bawah. Pilihan ini hanya untuk merancang
+          cara belajar.
+        </small>
+      </details>
       {packageIds.length > 0 && (
         <div className="quick-plan" aria-live="polite">
           {packageIds.map((id) => (

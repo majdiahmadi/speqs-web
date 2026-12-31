@@ -40,6 +40,10 @@ export const interests = [
   },
   { label: 'Amalan dan keluarga', subjects: ['f-keluarga', 'd-tazkiyah'] },
   { label: 'Sains dan isu semasa', subjects: ['e-sains'] },
+  {
+    label: 'Kemukjizatan dan kajian al-Quran',
+    subjects: ['c-ijaz', 'c-orientalis'],
+  },
   { label: 'Belum pasti', subjects: [] },
 ];
 const subjectIndex = new Map(
@@ -97,6 +101,14 @@ export interface Preferences {
   day: ScheduleDay | 'both';
   mode: 'live' | 'mixed' | 'recorded';
   count: number;
+}
+
+export function comparisonPair(
+  hash: string,
+): [PackageId, PackageId] | undefined {
+  const match = /^#banding-([A-F])-([A-F])$/.exec(hash);
+  if (!match || match[1] === match[2]) return;
+  return [match[1] as PackageId, match[2] as PackageId];
 }
 
 export function suggest(preferences: Preferences) {

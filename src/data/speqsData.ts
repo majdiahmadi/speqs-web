@@ -932,6 +932,15 @@ export const TESTIMONIALS: TestimonialItem[] = [
 
 export const FAQS: FaqItem[] = [
   {
+    id: 13,
+    category: 'pendaftaran',
+    question: 'Berapakah yuran bagi satu pakej?',
+    answer:
+      'Harga normal ialah RM' +
+      PROGRAM_INFO.pricing.normalSingle +
+      ' bagi setiap pakej, termasuk yuran pendaftaran. Hubungi urus setia untuk mengesahkan jumlah bayaran.',
+  },
+  {
     id: 1,
     category: 'pendaftaran',
     question:

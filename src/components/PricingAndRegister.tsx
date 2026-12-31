@@ -1,3 +1,4 @@
+import { RegistrationChecklist } from './RegistrationChecklist';
 import { useState, useRef, useEffect } from 'react';
 import {
   Undo2,
@@ -17,6 +18,7 @@ import {
 } from '../data/speqsData';
 import {
   calculateFeeSummary,
+  overlapAdvice,
   buildRegistrationMessage,
   buildWhatsAppUrl,
 } from '../utils/enrollment';
@@ -135,8 +137,8 @@ export function PricingAndRegister({
             {summary.hasSameDayOverlap && (
               <p className="warning">
                 <TriangleAlert size={19} />
-                Kelas pada hari {summary.overlapDays.join(' dan ')} mungkin
-                bertembung. Sahkan waktu dengan urus setia.
+                {overlapAdvice(summary, recordedIds)} Sahkan waktu dengan urus
+                setia.
               </p>
             )}
             {ids.length > 0 && (
@@ -282,6 +284,14 @@ export function PricingAndRegister({
               )}
             </div>
           )}
+          {ids.length > 0 && (
+            <RegistrationChecklist
+              key={JSON.stringify([ids, recordedIds, paymentMode])}
+              packageIds={ids}
+              recordedIds={recordedIds}
+              paymentMode={paymentMode}
+            />
+          )}
           {storageError && (
             <small role="status">
               Storan pelayar tidak tersedia. Semak tetapan pelayar untuk
@@ -303,6 +313,17 @@ export function PricingAndRegister({
               dengan urus setia.
             </p>
           </div>
+          <details className="certificate-info">
+            <summary>
+              Apakah kegunaan sijil penyertaan?<span aria-hidden="true">+</span>
+            </summary>
+            <p>
+              FPQS USIM mengeluarkan sijil penyertaan untuk program pembelajaran
+              sepanjang hayat ini. Sijil ini boleh digunakan sebagai dokumen
+              sokongan permohonan. Ia tidak memberikan kelayakan kemasukan ke
+              program diploma atau ijazah.
+            </p>
+          </details>
           <h3>Selepas mendaftar</h3>
           <p>
             Semak e-mel pengesahan, termasuk folder spam. Sertai kumpulan
