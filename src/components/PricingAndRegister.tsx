@@ -158,7 +158,7 @@ export function PricingAndRegister({
               <p className="reference">
                 <span className="row">
                   <strong>Jumlah yuran</strong>
-                  <strong>
+                  <strong className="fee-value" key={summary.estimatedTotal}>
                     RM{summary.estimatedTotal.toLocaleString('en-MY')}
                   </strong>
                 </span>
@@ -202,6 +202,7 @@ export function PricingAndRegister({
             <button
               className="doc"
               onClick={copy}
+              data-copy={copyState}
               disabled={copyState === 'busy'}
             >
               {copyState === 'done' ? <Check size={18} /> : <Copy size={16} />}

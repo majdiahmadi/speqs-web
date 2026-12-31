@@ -1,0 +1,179 @@
+/* Hold the controls still while the question changes. Long answers scroll
+   inside the native dialog, including on small screens and at large type. */
+.finder {
+  height: min(92dvh, 47.5rem);
+  overflow-x: hidden;
+}
+.finder > div {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+}
+.finder > div > * {
+  flex: none;
+}
+.finder .finder-step {
+  flex: 1 0 auto;
+}
+.finder [data-step='interest'] h2 {
+  margin-top: 22px;
+}
+.finder :is([data-step='level'], [data-step='mode'], [data-step='day']) {
+  display: flex;
+  flex-direction: column;
+}
+.finder
+  :is([data-step='level'], [data-step='mode'], [data-step='day'])
+  .questions {
+  margin-block: auto;
+  padding-block: 12px 26px;
+}
+.finder-end .btn {
+  width: min(58%, 13rem);
+}
+.finder .progress-label {
+  text-wrap: balance;
+}
+.finder .progress-label span {
+  white-space: nowrap;
+}
+@media (max-height: 715px) {
+  .finder
+    :is([data-step='level'], [data-step='mode'], [data-step='day'])
+    .questions {
+    padding-block: 0;
+  }
+  .finder h2,
+  .finder [data-step='interest'] h2 {
+    margin-block: 12px 8px;
+  }
+  .finder .finder-guide {
+    margin-block: 6px 12px;
+  }
+}
+.finder [data-step='level'] .questions label,
+.finder [data-step='day'] .questions label {
+  padding-block: clamp(14px, 2.5dvh, 24px);
+}
+.registration-checklist .progress-track {
+  margin: 8px 0 12px;
+}
+.study-nav a {
+  position: relative;
+}
+.study-nav a[aria-current] {
+  border-bottom-color: transparent;
+}
+.study-nav .tab-line {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  visibility: hidden;
+}
+.study-nav a[aria-current] .tab-line {
+  visibility: visible;
+}
+.fee-value {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.photo-dialog {
+  overflow-x: clip;
+}
+[data-copy='done'],
+[data-download='done'] {
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .study-nav a[aria-current] {
+    border-bottom-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.18, 0.8, 0.23, 1);
+  }
+  dialog::backdrop {
+    transition: opacity 160ms ease-out;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  dialog[data-leaving]::backdrop {
+    opacity: 0;
+  }
+  .finder-step {
+    animation-timing-function: var(--settle);
+    animation-duration: 240ms;
+  }
+  .progress-track span {
+    transition: transform 290ms var(--settle);
+  }
+  .icon-btn:enabled:active,
+  .mode button:active,
+  .options button:active,
+  .switches button:active,
+  .categories button:active,
+  .doc:active,
+  .link:active {
+    transform: scale(0.975);
+  }
+  :is(
+    .icon-btn,
+    .btn,
+    .choose,
+    .mode button,
+    .options button,
+    .doc,
+    .link
+  ):active {
+    transition-duration: 70ms;
+  }
+  .finder-end .btn:hover:not(:active) {
+    transform: none;
+  }
+
+  .fee-value,
+  .fee-summary .warning,
+  .review-total,
+  .saved-plan,
+  .phone-nav .review-trigger,
+  .phone-nav [href='#yuran-daftar'],
+  .plan-recap small,
+  .subject-dialog-body,
+  .finder-result,
+  .course,
+  #soalan-lazim details,
+  .search-count,
+  #pakej-topik .empty,
+  [data-copy='done'],
+  [data-download='done'],
+  [data-download='busy'] {
+    animation: settle-in 210ms var(--settle);
+  }
+  .fee-value {
+    --rise: 4px;
+    animation-duration: 180ms;
+  }
+  .registration-checklist input:checked {
+    animation: confirm-action 160ms var(--settle);
+  }
+  #soalan-lazim summary span {
+    transition: transform 240ms var(--settle);
+  }
+  @keyframes settle-in {
+    from {
+      opacity: 0.65;
+      transform: translateY(var(--rise, 7px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

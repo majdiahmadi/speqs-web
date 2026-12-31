@@ -230,7 +230,7 @@ body:has(dialog.finder[open]) {
   height: 100%;
   display: block;
   background: var(--gold);
-  transition: width 0.25s;
+  transform-origin: left;
 }
 .progress-label {
   color: var(--accent);

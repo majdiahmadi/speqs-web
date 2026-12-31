@@ -50,6 +50,11 @@ export function RegistrationChecklist({
       <strong role="status">
         {done.length} daripada {tasks.length} selesai
       </strong>
+      <div className="progress-track" aria-hidden="true">
+        <span
+          style={{ transform: 'scaleX(' + done.length / tasks.length + ')' }}
+        />
+      </div>
       <small>
         Untuk rujukan sendiri. Tanda akan dipadam apabila pilihan berubah atau
         halaman dimuat semula.

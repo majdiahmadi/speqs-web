@@ -76,6 +76,14 @@ export function PackageFinder({
       ? ['interest', 'level', 'mode', 'result']
       : ['interest', 'level', 'mode', 'day', 'result'];
   const index = steps.indexOf(step);
+  const stage = step === 'result' ? 4 : Math.min(index + 1, 3);
+  const stageName = {
+    interest: 'Minat',
+    level: 'Pengalaman',
+    mode: 'Kehadiran',
+    day: 'Kehadiran',
+    result: 'Cadangan',
+  }[step];
   const attendance = mode === 'recorded' ? 'both' : day;
   const preferences: Preferences | null =
     level && interest !== undefined && mode && attendance
@@ -156,7 +164,7 @@ export function PackageFinder({
         <div>
           <div className="row">
             <span className="progress-label" id="finder-progress">
-              Panduan pakej · {index + 1} daripada {steps.length}
+              {stageName} · <span>{stage} daripada 4</span>
             </span>
             <button
               className="icon-btn"
@@ -167,7 +175,12 @@ export function PackageFinder({
             </button>
           </div>
           <div className="progress-track" aria-hidden="true">
-            <span style={{ width: ((index + 1) * 100) / steps.length + '%' }} />
+            <span
+              style={{
+                transform:
+                  'scaleX(' + (step === 'mode' ? 0.625 : stage / 4) + ')',
+              }}
+            />
           </div>
           <div
             key={step}

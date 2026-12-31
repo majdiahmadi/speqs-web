@@ -1,5 +1,6 @@
 import { LearningGuide } from './LearningGuide';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motionAllowed, spring } from '../utils/motion';
 import {
   List,
   Columns2,
@@ -65,6 +66,54 @@ export function CurriculumSection({
 }) {
   const ids = plan.packageIds;
   const [view, setView] = useState(() => currentView() ?? 'pakej-topik');
+  const tabs = useRef<HTMLDivElement>(null);
+  const previousTab = useRef<HTMLAnchorElement | null>(null);
+  useLayoutEffect(() => {
+    const group = tabs.current;
+    const selected = group?.querySelector<HTMLAnchorElement>('a[aria-current]');
+    if (!group || !selected) return;
+    const previous = previousTab.current;
+    previousTab.current = selected;
+    if (!previous || previous === selected || !motionAllowed()) return;
+    const line = previous.querySelector<HTMLElement>('.tab-line');
+    const moving = line
+      ?.getAnimations()
+      .find((animation) => animation.id === 'slide-tab');
+    const start =
+      moving && line
+        ? line.getBoundingClientRect()
+        : previous.getBoundingClientRect();
+    moving?.cancel();
+    const end = selected.getBoundingClientRect();
+    if (!end.width) return;
+    selected.querySelector('.tab-line')?.animate(
+      [
+        {
+          transform:
+            'translateX(' +
+            (start.left - end.left) +
+            'px) scaleX(' +
+            start.width / end.width +
+            ')',
+        },
+        { transform: 'none' },
+      ],
+      { id: 'slide-tab', duration: 300, easing: spring(300) },
+    );
+    const content = group.closest('.study-nav')?.nextElementSibling;
+    if (content)
+      content.animate(
+        [
+          {
+            opacity: 0.65,
+            transform:
+              'translateX(' + (start.left < end.left ? 10 : -10) + 'px)',
+          },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 220, easing: spring(220) },
+      );
+  }, [view]);
   const [archive, setArchive] = useState<{
     visit: number;
     profileId?: string;
@@ -181,7 +230,7 @@ export function CurriculumSection({
           {view !== archiveId && (
             <span className="planner-target" id={archiveId} />
           )}
-          <div role="group" aria-label="Paparan pakej">
+          <div ref={tabs} role="group" aria-label="Paparan pakej">
             {views.map(({ id, Icon, label }) => (
               <a
                 key={id}
@@ -195,6 +244,7 @@ export function CurriculumSection({
               >
                 <Icon size={18} />
                 {label}
+                <span className="tab-line" aria-hidden="true" />
               </a>
             ))}
           </div>

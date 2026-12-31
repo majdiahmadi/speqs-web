@@ -41,7 +41,9 @@ function DownloadFile({
         type="button"
         className="doc"
         onClick={download}
-        disabled={status === 'busy' || status === 'done'}
+        data-download={status}
+        aria-busy={status === 'busy'}
+        disabled={status === 'busy'}
       >
         {status === 'done' ? (
           <>

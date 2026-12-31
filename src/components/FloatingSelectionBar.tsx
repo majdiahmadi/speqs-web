@@ -41,7 +41,10 @@ function Review({
       className="review-trigger"
       trigger={
         <>
-          <strong>{total}</strong>Semak pilihan
+          <strong className="fee-value" key={total}>
+            {total}
+          </strong>
+          Semak pilihan
         </>
       }
     >
@@ -66,7 +69,9 @@ function Review({
       )}
       <div className="row review-total">
         <strong>Jumlah yuran</strong>
-        <strong>{total}</strong>
+        <strong className="fee-value" key={total}>
+          {total}
+        </strong>
       </div>
       <small>Termasuk yuran pendaftaran.</small>
       <a className="doc" href="#jadual">
@@ -172,7 +177,9 @@ export function FloatingSelectionBar({
     <aside className="float" aria-label="Ringkasan pilihan">
       <div className="wrap row">
         <div>
-          <strong>RM{summary.estimatedTotal?.toLocaleString('en-MY')}</strong>
+          <strong className="fee-value" key={summary.estimatedTotal}>
+            RM{summary.estimatedTotal?.toLocaleString('en-MY')}
+          </strong>
           <small>
             Pakej {ids.join(', ')}
             {summary.hasSameDayOverlap && ' · Semak jadual'}

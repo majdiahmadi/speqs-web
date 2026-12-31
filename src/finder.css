@@ -306,9 +306,6 @@
   .guide-files .lucide-check {
     animation: confirm-action 0.18s ease-out;
   }
-  .finder-end .btn:enabled:active {
-    scale: 0.98;
-  }
 }
 @media (forced-colors: active) {
   .finder .questions input:checked {

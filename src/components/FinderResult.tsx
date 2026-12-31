@@ -79,7 +79,9 @@ export function FinderResult({
           </small>
         </div>
         <div>
-          <strong>RM{fees.estimatedTotal?.toLocaleString('en-MY')}</strong>
+          <strong className="fee-value" key={fees.estimatedTotal}>
+            RM{fees.estimatedTotal?.toLocaleString('en-MY')}
+          </strong>
           <small>Termasuk pendaftaran</small>
         </div>
       </div>

@@ -16,6 +16,7 @@ import './interactions.css';
 import './enrolment.css';
 import './learning.css';
 import './finder.css';
+import './motion.css';
 
 // Some touch browsers don't focus buttons on click. Give native dialogs a
 // reliable return target, including when React mounts them after the click.
