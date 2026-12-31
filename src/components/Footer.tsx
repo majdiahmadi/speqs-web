@@ -23,6 +23,7 @@ export function Footer({ home = '' }: { home?: string }) {
           <h3>Maklumat program</h3>
           <a href={home + '#pengenalan'}>Pengenalan</a>
           <a href={home + '#pakej-topik'}>Pakej pengajian</a>
+          <a href={home + '#jadual-2026'}>Arkib jadual 2026</a>
           <a href={home + '#perjalanan'}>Perjalanan peserta</a>
           <a href={home + '#yuran-daftar'}>Yuran dan pendaftaran</a>
           <a href={sitePath('konvokesyen/')}>Arkib konvokesyen</a>

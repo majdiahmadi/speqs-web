@@ -11,7 +11,8 @@ import { MAX_SEARCH_LENGTH } from './storage';
 export interface FeeSummary {
   count: number;
   selectedPackages: SpeqsPackage[];
-  referencePrice: number | null;
+  unitPrice: number;
+  estimatedTotal: number | null;
   saturdayPackages: SpeqsPackage[];
   sundayPackages: SpeqsPackage[];
   hasSameDayOverlap: boolean;
@@ -33,9 +34,8 @@ export function calculateFeeSummary(
     .filter((pkg): pkg is SpeqsPackage => Boolean(pkg));
 
   const count = selectedPackages.length;
-  const offer = PROGRAM_INFO.previousOffer;
-  const referencePrice =
-    count === 1 ? offer.single : count === 2 ? offer.pair : null;
+  const unitPrice = PROGRAM_INFO.pricing.normalSingle;
+  const estimatedTotal = count > 0 ? count * unitPrice : null;
 
   const saturdayPackages = selectedPackages.filter(
     (pkg) => pkg.day === 'Sabtu',
@@ -49,7 +49,8 @@ export function calculateFeeSummary(
   return {
     count,
     selectedPackages,
-    referencePrice,
+    unitPrice,
+    estimatedTotal,
     saturdayPackages,
     sundayPackages,
     hasSameDayOverlap: overlapDays.length > 0,
@@ -70,7 +71,10 @@ export function buildRegistrationMessage(
     '.';
   if (!summary.count && paymentMode === 'penuh')
     return (
-      intro + ' Boleh kongsikan jadual, yuran dan pautan pendaftaran rasmi?'
+      intro +
+      ' Boleh kongsikan jadual, pengesahan yuran normal RM' +
+      PROGRAM_INFO.pricing.normalSingle +
+      '/pakej (termasuk pendaftaran) dan pautan pendaftaran rasmi?'
     );
   const selected = summary.selectedPackages
     .map(
@@ -94,7 +98,9 @@ export function buildRegistrationMessage(
     (summary.hasSameDayOverlap ||
       recordedIds?.some((id) => selectedPackageIds.includes(id))) &&
       'Boleh sahkan cara mengakses rakaman kelas?',
-    'Boleh sahkan jadual, jumlah yuran termasuk pendaftaran dan pautan pendaftaran rasmi? Terima kasih.',
+    'Boleh sahkan jadual, jumlah yuran (kadar normal RM' +
+      PROGRAM_INFO.pricing.normalSingle +
+      '/pakej termasuk pendaftaran) dan pautan pendaftaran rasmi? Terima kasih.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -121,7 +127,7 @@ export function sanitizeSearchQuery(input: string): string {
     .slice(0, MAX_SEARCH_LENGTH);
 }
 
-function normalizeSearchText(input: string): string {
+export function normalizeSearchText(input: string): string {
   return input
     .toLowerCase()
     .replace(/hadith/g, 'hadis')
@@ -153,7 +159,11 @@ export function filterPackagesByQueryAndDay(
       pkg.label,
       pkg.dayLabel,
       pkg.summary,
-      ...pkg.subjects.flatMap((subject) => [subject.title, ...subject.topics]),
+      ...pkg.subjects.flatMap((subject) => [
+        subject.title,
+        subject.synopsis,
+        ...subject.topics,
+      ]),
     ]
       .map(normalizeSearchText)
       .join(' ');

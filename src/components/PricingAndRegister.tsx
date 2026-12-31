@@ -30,7 +30,7 @@ export function PricingAndRegister({
   onPaymentModeChange,
 }: Props) {
   const summary = calculateFeeSummary(ids);
-  const fees = info.previousOffer;
+  const pricing = info.pricing;
   const message = buildRegistrationMessage(ids, paymentMode, recordedIds);
   const draft = useRef<HTMLTextAreaElement>(null);
   const [preview, setPreview] = useState(false);
@@ -57,35 +57,28 @@ export function PricingAndRegister({
             melalui WhatsApp untuk mengesahkan tarikh kelas, yuran dan pautan
             pendaftaran.
           </p>
-          <details className="history">
-            <summary>
-              Rujukan yuran {fees.intake}
-              <span aria-hidden="true">+</span>
-            </summary>
-            <p>
-              Harga promosi terdahulu ialah RM{fees.single} untuk satu pakej
-              atau RM{fees.pair} untuk dua pakej. Ansuran satu pakej ialah RM
-              {fees.singleInstallment} sebanyak {info.installmentCount} kali.
-              Harga ini hanya untuk ambilan {fees.intake}.
+          <div className="normal-price-box">
+            <span className="normal-price-label">{pricing.label}</span>
+            <p className="normal-price-amount">
+              RM{pricing.normalSingle}
+              <small>1 pakej (termasuk yuran pendaftaran)</small>
             </p>
-            <a
-              className="doc"
-              href="https://sites.google.com/view/speqs/pakej"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Lihat poster asal
-            </a>
-          </details>
+            <p className="normal-price-note">
+              Merangkumi pengajian 16 minggu, nota PDF percuma, rakaman kuliah
+              dan majlis konvokesyen khas. Bayaran secara ansuran (
+              {info.installmentCount} kali) juga tersedia. Sahkan tarikh bayaran
+              dengan urus setia.
+            </p>
+          </div>
           <h3>Selepas mendaftar</h3>
           <p>
             Semak e-mel pengesahan, termasuk folder spam. Sertai kumpulan
             WhatsApp bagi setiap pakej yang anda ambil.
           </p>
           <p>
-            Jika memilih ansuran, bayaran pertama termasuk dalam tiga bayaran.
-            Urus setia akan berkongsi pautan bayaran seterusnya dalam kumpulan
-            selepas minggu pertama kelas.
+            Jika memilih ansuran, bayaran pertama dikira sebagai salah satu
+            daripada tiga kali bayaran. Urus setia akan berkongsi pautan bayaran
+            seterusnya dalam kumpulan WhatsApp selepas minggu pertama kuliah.
           </p>
           <a className="doc" href="#perjalanan">
             Lihat perjalanan peserta
@@ -133,10 +126,11 @@ export function PricingAndRegister({
                 </a>
               </div>
             )}
-            {summary.referencePrice !== null && paymentMode === 'penuh' && (
+            {summary.estimatedTotal !== null && (
               <p className="reference">
-                Rujukan {fees.intake} sahaja · RM{summary.referencePrice} untuk{' '}
-                {summary.count} pakej. Sahkan harga terkini dengan admin.
+                {summary.count === 1
+                  ? `Kadar normal: RM${pricing.normalSingle} (termasuk pendaftaran).`
+                  : `Jumlah yuran: RM${summary.estimatedTotal.toLocaleString('en-MY')} (${summary.count} pakej × RM${pricing.normalSingle}). Termasuk yuran pendaftaran.`}
               </p>
             )}
           </div>
@@ -180,8 +174,8 @@ export function PricingAndRegister({
           <div className="admins">
             {ADMIN_CONTACTS.map((a) => (
               <a
-                className="btn"
-                aria-label={'WhatsApp ' + a.name}
+                className="btn admin-btn"
+                aria-label={'WhatsApp ' + a.name + ' ' + a.phoneDisplay}
                 key={a.id}
                 href={buildWhatsAppUrl(
                   a.phoneRaw,
@@ -193,7 +187,10 @@ export function PricingAndRegister({
                 rel="noreferrer"
               >
                 <MessageCircle size={18} />
-                {a.name}
+                <span>
+                  {a.name}
+                  <small className="admin-phone">{a.phoneDisplay}</small>
+                </span>
               </a>
             ))}
           </div>

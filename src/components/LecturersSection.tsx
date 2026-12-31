@@ -1,3 +1,4 @@
+import { archiveId, profileHistory } from '../utils/timetable';
 import { sitePath } from '../utils/sitePath';
 import { useRef, useState } from 'react';
 import {
@@ -39,6 +40,17 @@ export function LecturersSection() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const current = LECTURERS[index];
+  const past = profileHistory(current.id);
+  const archiveHref = '#' + archiveId + '/' + current.id;
+  function followLink(href: string) {
+    dialog.current?.close();
+    if (location.hash === href)
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search,
+      );
+  }
   function show(next: number) {
     setIndex((next + LECTURERS.length) % LECTURERS.length);
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -136,6 +148,27 @@ export function LecturersSection() {
                   <li key={q}>{q}</li>
                 ))}
               </ul>
+              {past.count > 0 && (
+                <div className="past-profile">
+                  <h3>Dalam jadual 2026</h3>
+                  <small>
+                    Jadual menyenaraikan nama {past.name}. Tugasan bagi
+                    pengambilan baharu belum disahkan.
+                  </small>
+                  <ul>
+                    {past.subjects.map((title) => (
+                      <li key={title}>{title}</li>
+                    ))}
+                  </ul>
+                  <a
+                    className="doc"
+                    href={archiveHref}
+                    onClick={() => followLink(archiveHref)}
+                  >
+                    Lihat {past.count} sesi pada 2026 <ArrowRight size={17} />
+                  </a>
+                </div>
+              )}
               <h3>Subjek berkaitan</h3>
               <small>
                 Padanan mengikut bidang kepakaran. Sahkan pensyarah setiap kelas
@@ -152,15 +185,7 @@ export function LecturersSection() {
                     className="subject-link"
                     key={id}
                     href={href}
-                    onClick={() => {
-                      dialog.current?.close();
-                      if (location.hash === href)
-                        history.replaceState(
-                          null,
-                          '',
-                          location.pathname + location.search,
-                        );
-                    }}
+                    onClick={() => followLink(href)}
                   >
                     <span>
                       <small>

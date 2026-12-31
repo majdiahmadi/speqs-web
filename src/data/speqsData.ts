@@ -24,6 +24,7 @@ export interface Lecturer {
 export interface SubjectItem {
   id: string;
   title: string;
+  synopsis: string;
   topics: string[];
 }
 
@@ -71,12 +72,11 @@ export const PROGRAM_INFO = {
   mode: 'Dalam Talian (Online)',
   audience: 'Masyarakat awam, penjawat awam dan pesara kerajaan',
   regions: ['Malaysia', 'Brunei', 'Singapura', 'Indonesia'],
-  // Archived FPQS poster at https://sites.google.com/view/speqs/pakej
-  previousOffer: {
-    intake: 'April 2026',
-    single: 450,
-    pair: 850,
-    singleInstallment: 150,
+  pricing: {
+    normalSingle: 490,
+    includesRegistration: true,
+    label: 'Harga normal',
+    summary: 'RM490 bagi 1 pakej (termasuk yuran pendaftaran)',
   },
   installmentCount: 3,
   officialLinks: {
@@ -93,20 +93,12 @@ export const PROGRAM_INFO = {
 
 export const ADMIN_CONTACTS: AdminContact[] = [
   {
-    id: 'hakim',
-    name: 'Ustaz Hakim',
-    role: 'Urus Setia Admin SPeQS',
-    phoneRaw: '601129919471',
-    phoneDisplay: '+6011-2991 9471',
-    whatsappBaseUrl: 'https://wa.me/601129919471',
-  },
-  {
-    id: 'fatiha',
-    name: 'Cik Fatiha',
-    role: 'Urus Setia Admin SPeQS',
-    phoneRaw: '60136291569',
-    phoneDisplay: '+6013-629 1569',
-    whatsappBaseUrl: 'https://wa.me/60136291569',
+    id: 'saadah-zaini',
+    name: 'Muallim Saadah Zaini',
+    role: 'Urus Setia SPeQS',
+    phoneRaw: '60133422995',
+    phoneDisplay: '+60 13-342 2995',
+    whatsappBaseUrl: 'https://wa.me/60133422995',
   },
 ];
 
@@ -186,6 +178,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'a-tajwid',
         title: 'Asas Tajwid',
+        synopsis:
+          'Membimbing asas sebutan dan bacaan al-Quran yang tertib bermula daripada adab isti’azah dan basmalah hingga makhraj serta sifat huruf. Peserta turut menguasai hukum nun sakinah, tanwin, mim sakinah dan jenis-jenis mad.',
         topics: [
           'Pengenalan Ilmu Tajwid',
           'Al-Isti’azah dan Basmalah',
@@ -199,6 +193,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'a-ulum-quran',
         title: 'Ulum al-Quran',
+        synopsis:
+          'Mengenal disiplin teras ilmu al-Quran merangkumi penurunan wahyu, sejarah pengumpulan mushaf dan susunan ayat. Perbahasan turut meliputi nasakh mansukh, asbab al-nuzul, pembahagian Makki dan Madani serta tujuh huruf bacaan.',
         topics: [
           'Pengenalan Ulum Quran',
           'Nuzul al-Quran',
@@ -215,6 +211,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'a-ulum-hadith',
         title: 'Ulum al-Hadith',
+        synopsis:
+          'Menelusuri sejarah perkembangan ilmu hadis, pertaliannya dengan al-Quran serta istilah asas dalam tradisi pengajian hadis. Peserta dibimbing membezakan hadis maqbul, daif pada sanad atau perawi, hadis mawdu’ dan ilmu berkaitan matan.',
         topics: [
           'Pengenalan Ulum Hadith',
           'Sejarah dan Perkembangan Ilmu Hadith',
@@ -239,6 +237,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'b-tajwid-lanjutan',
         title: 'Tajwid Lanjutan',
+        synopsis:
+          'Memperhalus penguasaan bacaan al-Quran melalui perbahasan mad lazim, tafkhim, tarqiq dan hukum idgham. Tumpuan turut diberi kepada seni waqaf dan ibtida’ serta bacaan khusus riwayat Hafs daripada Asim toriq Syatibiyyah.',
         topics: [
           'Hukum Mad Lazim',
           'Al-Tafkhim dan Al-Tarqiq',
@@ -250,6 +250,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'b-tafsir',
         title: 'Tafsir Al-Quran',
+        synopsis:
+          'Memperkenalkan ilmu tafsir dan ta’wil, perbezaan antara terjemahan dengan pentafsiran serta aliran tafsir klasik hingga moden. Aplikasi diperkukuh menerusi tafsir Basmalah, Surah al-Fatihah dan Ayat al-Kursi.',
         topics: [
           'Pengertian Ilmu Tafsir dan Ta’wil',
           'Penterjemahan dan Pentafsiran',
@@ -266,6 +268,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'b-takhrij',
         title: 'Asas Takhrij Hadith',
+        synopsis:
+          'Membawa peserta menjejaki sumber hadis dari era Rasulullah SAW, sahabat dan tabiin serta mengenali kategori kitab seperti musnad, jami’, sunan, muwatta’ dan musannaf. Kemahiran turut diperluaskan kepada takhrij era ICT dan semakan status hadis.',
         topics: [
           'Pengenalan Ilmu Takhrij Hadis',
           'Sejarah Takhrij Hadis (Zaman Rasulullah, Sahabat, Tabiin)',
@@ -277,6 +281,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'b-hadith-tematik',
         title: 'Hadith Tematik',
+        synopsis:
+          'Mengupas pedoman hadis secara bertema agar mudah dihidupkan dalam rutin harian. Antara tajuk utama ialah sabar, khusyuk dalam solat, kesatuan umat, jihad, hak sesama Muslim dan persediaan menghadapi alam kubur.',
         topics: [
           'Kefahaman Hadith Melalui Pendekatan Tematik',
           'Hadith berkaitan Sabar',
@@ -301,6 +307,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'c-ijaz',
         title: 'I’jaz al-Quran (Mukjizat Quran)',
+        synopsis:
+          'Menyingkap sisi kemukjizatan al-Quran serta sejarah perkembangan ilmu i’jaz dalam khazanah Islam. Kupasan merangkumi aspek bayani, tasyri’, perkara ghaibiyah dan isyarat ilmi yang terkandung di dalamnya.',
         topics: [
           'Pengenalan Tentang Konsep I’jaz',
           'Sejarah dan Perkembangan Ilmu I’jaz dan Perkembangannya',
@@ -313,6 +321,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'c-orientalis',
         title: 'Menjawab Kritikan Orientalis Terhadap al-Quran dan Sunnah',
+        synopsis:
+          'Meneliti sejarah kemunculan orientalisme serta kritikan yang sering dihalakan terhadap keaslian, bahasa al-Quran, Nabi Muhammad SAW dan hadis. Peserta dipandu memahami jawapan ilmiah secara tersusun dan beradab.',
         topics: [
           'Pengenalan Kepada Orientalis',
           'Kemunculan Kritikan Terhadap Quran dan Sunnah',
@@ -326,6 +336,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'c-sirah',
         title: 'Tadabbur Sirah',
+        synopsis:
+          'Menghayati liku perjalanan hidup Rasulullah SAW daripada kelahiran, dakwah di Mekah, hijrah ke Habsyah dan Madinah hingga fasa selepas Perang Badar. Siri ini turut menghuraikan keindahan peribadi Baginda menerusi syama’il Muhammadiyyah.',
         topics: [
           'Pengenalan Sirah Rasul',
           'Maulid Rasul',
@@ -339,6 +351,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'c-sumber-hukum',
         title: 'Pengantar Sumber Hukum Syarak',
+        synopsis:
+          'Memahami binaan sumber perundangan Islam bermula daripada al-Quran, Sunnah, ijmak dan qiyas. Turut dihuraikan ialah dalil sokongan seperti maslahah mursalah, istihsan, istishab dan sadd zari’ah.',
         topics: [
           'Quran sebagai Sumber Hukum',
           'Sunnah sebagai Sumber Hukum',
@@ -363,6 +377,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'd-ahkam',
         title: 'Tafsir Ayat Ahkam (Tafsir Ayat-ayat Hukum)',
+        synopsis:
+          'Menghuraikan ayat-ayat hukum yang berkait rapat dengan kehidupan harian dan masyarakat. Kupasan merangkumi makanan halal dan haram, adab memasuki rumah, perselisihan suami isteri, iddah, etika interaksi lelaki perempuan serta hukuman jenayah tertentu.',
         topics: [
           'Pengenalan Tafsir Ayat-Ayat Hukum',
           'Makanan yang Halal dan Haram',
@@ -377,6 +393,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'd-fitan',
         title: 'Hadith Fitan (Hadis tentang peristiwa Akhir zaman)',
+        synopsis:
+          'Mengupas hadis-hadis akhir zaman secara seimbang dan berdisiplin. Tajuknya merangkumi fitnah Dajjal, dukhan dan dabbah, matahari terbit dari barat, turunnya Nabi Isa, Yakjuj Makjuj serta tanda sosial dan kosmik.',
         topics: [
           'Pengenalan Hadis Fitan',
           'Fitnah Dajjal',
@@ -392,6 +410,8 @@ export const PACKAGES: SpeqsPackage[] = [
         id: 'd-tazkiyah',
         title:
           'Quran dan Hadis dalam Tazkiyah Nafs (Quran dan Hadis dalam penyucian jiwa)',
+        synopsis:
+          'Menjernihkan jiwa berpandukan al-Quran dan hadis dengan meletakkan hati sebagai pusat kawalan akhlak. Perbincangan menyentuh halangan tazkiyah, tanda jiwa yang sakit, membangunkan cinta kepada Allah dan Rasul serta amalan harian yang menyuburkan jiwa.',
         topics: [
           'Pengenalan Tazkiyah al-Nafs',
           'Hati: Pusat Kawalan Jiwa dan Akhlak',
@@ -406,6 +426,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'd-qiraat-intro',
         title: 'Pengenalan Ilmu Qiraat',
+        synopsis:
+          'Membuka pintu kepada ilmu qiraat merangkumi sejarah perkembangan, jenis dan hukum bacaannya serta pengenalan riwayat Syatibiyyah, Durrah dan Toyyibah. Peserta turut mengenali usul bacaan Imam Nafi’, Imam Ibn Kathir dan Imam Abu Amr.',
         topics: [
           'Pengenalan Ilmu Qiraat',
           'Sejarah Perkembangan Ilmu Qiraat',
@@ -428,6 +450,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'e-tadabbur',
         title: 'Asas Tadabbur al-Quran',
+        synopsis:
+          'Mengajak peserta menghayati seni menyentuh hati melalui kisah-kisah al-Quran serta disiplin memahaminya, termasuk membezakan unsur israiliyyat. Antara kisah pilihan ialah Nabi Musa AS di Madyan, Nabi Sulaiman dengan Ratu Saba’, Nabi Yusuf dan Nabi Ibrahim.',
         topics: [
           'Al Quran dan Seni Menyentuh Hati',
           'Kisah-Kisah Al Quran dan Hikmah di Sebalik Penurunannya dalam Al Quran',
@@ -443,6 +467,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'e-qiraat-lanjutan',
         title: 'Ilmu Qiraat Lanjutan',
+        synopsis:
+          'Mendalami lanjutan usul bacaan enam imam qiraat sebagai sambungan kepada pengenalan asas. Tumpuan merangkumi Imam Ibn ‘Amir, Imam Hamzah, Imam Kisaie, Imam Abu Jaafar, Imam Ya’qub dan Imam Kholaf.',
         topics: [
           'Imam Ibn ‘Amir dan Usul Bacaannya',
           'Imam Hamzah dan Usul Bacaannya',
@@ -455,6 +481,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'e-sains',
         title: 'Hadith dan Penemuan Sains',
+        synopsis:
+          'Menggali titik pertemuan antara teks hadis dengan pemerhatian sains secara cermat dan berhemah. Bahasannya merangkumi penciptaan alam semesta, kesihatan dan perubatan, kesejahteraan mental, sumber makanan, ekosistem serta fenomena alam.',
         topics: [
           'Pengenalan Kajian Hadis dan Sains',
           'Hadis Tentang Penciptaan Alam Semesta',
@@ -467,6 +495,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'e-isu-semasa',
         title: 'Hadith dan Isu Semasa',
+        synopsis:
+          'Menyorot kerelevanan hadis dalam mendepani era ICT, isu global dan prinsip kenegaraan. Kupasan turut membela golongan rentan, hak wanita dan warga emas serta menjelaskan salah faham kontemporari dan kritikan moden di Nusantara.',
         topics: [
           'Hadis Dan Relevansinya Di Era Ict',
           'Hadis Dan Keprihatinan Terhadap Isu Global',
@@ -491,6 +521,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'f-amal-rutin',
         title: 'Amal Rutin Mukmin',
+        synopsis:
+          'Menyusun semula rentak amalan harian mukmin mengikut kitaran waktu dari awal pagi, dhuha, zuhur dan asar hingga maghrib serta isyak. Tujuannya agar setiap waktu menjadi sumber keberkatan, produktiviti dan kerehatan jiwa.',
         topics: [
           'Awal Pagi Waktu Keberkatan',
           'Waktu Dhuha: Produktiviti dan Tanggungjawab Seharian',
@@ -504,6 +536,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'f-keluarga',
         title: 'Hadith Kekeluargaan',
+        synopsis:
+          'Membina ketenangan rumah tangga berteraskan hadis daripada hikmah perkahwinan hingga tanggungjawab suami isteri. Turut dibincangkan ialah hak dan tanggungjawab anak, pendidikan agama dalam keluarga serta tawakkal dalam menjemput rezeki.',
         topics: [
           'Kepentingan Perkahwinan dalam Islam',
           'Tanggungjawab Suami dan Isteri',
@@ -518,6 +552,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'f-fiqh-sirah',
         title: 'Fiqh Sirah',
+        synopsis:
+          'Menyusuri kronologi sirah Nabawiyyah secara teratur dari kelahiran Baginda, penurunan wahyu, hijrah ke Habsyah dan Madinah hingga pembentukan negara. Perjalanan ini bersambung ke peperangan utama, Perdamaian Hudaibiyah, tahun kabilah, Haji Perpisahan dan kewafatan Nabi.',
         topics: [
           'Pengenalan Fiqh Sirah',
           'Maulid Nabi SAW hingga Usia Nabi SAW 25 Tahun',
@@ -533,6 +569,8 @@ export const PACKAGES: SpeqsPackage[] = [
       {
         id: 'f-rasm',
         title: 'Rasm, Dabt, Fawasil',
+        synopsis:
+          'Menghuraikan sejarah penulisan al-Quran serta kaedah rasm Uthmani seperti hazaf, ziyadah, hamzah, ibdal, fasl dan wasl. Peserta turut menguasai ilmu dabt, nuqat al-i’jam, fawasil al-Quran dan penerapannya dalam cetakan mushaf semasa.',
         topics: [
           'Sejarah Penulisan al-Quran',
           'Rasm Uthmani, Hukum dan Ciri-cirinya (Hazaf dan Ziyadah)',

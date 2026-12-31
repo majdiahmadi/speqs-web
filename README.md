@@ -1,6 +1,6 @@
 # SPeQS
 
-[Programme guide](https://majdiahmadi.github.io/speqs-web/) · [Convocation archive](https://majdiahmadi.github.io/speqs-web/konvokesyen/)
+[Programme guide](https://majdiahmadi.github.io/speqs-web/) · [2026 timetable](https://majdiahmadi.github.io/speqs-web/#jadual-2026) · [Convocation archive](https://majdiahmadi.github.io/speqs-web/konvokesyen/)
 
 A Malay-language guide to the FPQS USIM Al-Quran and Sunnah certification programme. Visitors can compare packages, plan weekend classes and prepare a WhatsApp enquiry. Programme registration is handled separately by the organisers.
 
@@ -31,5 +31,7 @@ Use `sitePath()` from `src/utils/sitePath.ts` for local links and public assets 
 ## Content
 
 - Programme details, lecturer profiles and package topics are in `src/data/speqsData.ts`. Check current intake details with the [programme organisers](https://sites.google.com/view/speqs/).
+- The 2026 archive uses the six package timetables revised on 2 September 2026. Each row in `src/data/timetable2026.ts` contains the package, week, date, source page and two consecutive classes. The search, lecturer matches and historical clashes are in `src/utils/timetable.ts`. Keep future dates and lecturer assignments separate from this archive.
+- When the fee changes, update the package rate and the structured offer in `index.html` together. Tests check that the two prices agree. Enquiry links use the contacts in `src/data/speqsData.ts`.
 - The convocation chapters and media references are in `src/data/convocation.ts`. The archive credits USIMTV and links to the full recordings.
-- Programme photographs and portraits come from the SPeQS website. Third-party materials remain the property of their respective owners.
+- Programme photographs and portraits come from the SPeQS website. The convocation gallery uses selections from the FPQS USIM 2026 album. Third-party materials remain the property of their respective owners.

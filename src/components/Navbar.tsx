@@ -1,3 +1,4 @@
+import { sitePath } from '../utils/sitePath';
 import { ReadingControl } from './ReadingControl';
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun, Menu, X, MessageCircle } from 'lucide-react';
@@ -15,25 +16,15 @@ const links = [
 export function Brand({ href = '#atas' }: { href?: string }) {
   return (
     <a className="brand" href={href}>
-      <svg
-        width="47"
-        height="47"
-        viewBox="0 0 48 48"
-        fill="none"
-        aria-hidden="true"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      >
-        <path
-          d="M24 2 30.5 8.5H39.5V17.5L46 24 39.5 30.5V39.5H30.5L24 46 17.5 39.5H8.5V30.5L2 24 8.5 17.5V8.5H17.5Z"
-          stroke="var(--gold)"
+      <span className="brand-crest">
+        <img
+          src={sitePath('images/logo-usim.png')}
+          width="42"
+          height="44"
+          alt=""
+          aria-hidden="true"
         />
-        <path
-          d="M13 17Q19 16 24 20Q29 16 35 17V30Q29 29 24 33Q19 29 13 30Z M24 20V33 M16 21L21 22.5M16 25L21 26.5M32 21L27 22.5M32 25L27 26.5"
-          strokeLinecap="round"
-        />
-      </svg>
+      </span>
       <span>
         SPeQS <small>FPQS USIM</small>
       </span>

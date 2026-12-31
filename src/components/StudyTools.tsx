@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  CalendarDays,
   Check,
   Plus,
   TriangleAlert,
@@ -8,6 +9,7 @@ import {
   MonitorPlay,
 } from 'lucide-react';
 import { PACKAGES, type PackageId } from '../data/speqsData';
+import { archiveId, historicalClashes } from '../utils/timetable';
 import { calculateFeeSummary } from '../utils/enrollment';
 import { byId, days, learningFocus, type StudyPlan } from '../utils/planner';
 
@@ -30,13 +32,18 @@ function Pick({ id, plan, onTogglePackage }: { id: PackageId } & Props) {
   );
 }
 
-export function Compare({ plan, onTogglePackage }: Props) {
+export function Compare({
+  plan,
+  onTogglePackage,
+  onOpenSubject,
+}: Props & { onOpenSubject?: (pkgId: PackageId, index: number) => void }) {
   const [pair, setPair] = useState<PackageId[]>(() =>
     [...new Set([...plan.packageIds, ...PACKAGES.map((p) => p.id)])].slice(
       0,
       2,
     ),
   );
+  const clashes = historicalClashes(pair);
   const courses = pair.map((id) => byId[id]);
   return (
     <div className="compare">
@@ -78,8 +85,21 @@ export function Compare({ plan, onTogglePackage }: Props) {
       <div className="pair">
         {courses.map((p) => (
           <ul key={p.id} aria-label={'Subjek ' + p.label}>
-            {p.subjects.map((s) => (
-              <li key={s.id}>{s.title}</li>
+            {p.subjects.map((s, idx) => (
+              <li key={s.id}>
+                {onOpenSubject ? (
+                  <button
+                    type="button"
+                    className="compare-subject-btn"
+                    aria-haspopup="dialog"
+                    onClick={() => onOpenSubject(p.id, idx)}
+                  >
+                    {s.title}
+                  </button>
+                ) : (
+                  s.title
+                )}
+              </li>
             ))}
           </ul>
         ))}
@@ -97,8 +117,10 @@ export function Compare({ plan, onTogglePackage }: Props) {
       {courses[0].day === courses[1].day && (
         <p className="warning">
           <TriangleAlert size={18} />
-          Kedua-dua pakej pada hari {courses[0].day}. Jika waktu bertembung,
-          ikuti satu melalui rakaman.
+          Kedua-dua pakej pada hari {courses[0].day}.{' '}
+          {clashes.length > 0 &&
+            'Dalam jadual 2026, ' + clashes.length + ' slot bertembung. '}
+          Sahkan waktu pengambilan baharu dengan urus setia.
         </p>
       )}
       <a className="doc" href="#jadual">
@@ -114,10 +136,18 @@ export function Timetable({
   onToggleMode,
 }: Props & { onToggleMode: (id: PackageId) => void }) {
   const { recordedIds, packageIds } = plan;
+  const clashes = historicalClashes(packageIds);
   const { overlapDays } = calculateFeeSummary(packageIds);
   return (
     <div className="weekend">
-      <h3 tabIndex={-1}>Jadual hujung minggu</h3>
+      <div className="planner-heading">
+        <h3 tabIndex={-1}>Jadual hujung minggu</h3>
+        <a className="archive-link doc" href={'#' + archiveId}>
+          <CalendarDays size={19} />
+          Arkib jadual 2026
+          <ArrowRight size={17} />
+        </a>
+      </div>
       <p>
         Pilih kelas yang ingin diikuti secara langsung. Kelas lain pada hari
         yang sama ditandakan sebagai rakaman. Sahkan waktu sebenar dengan urus
@@ -136,6 +166,7 @@ export function Timetable({
       <div className="week-grid">
         {days.map((day) => {
           const courses = PACKAGES.filter((p) => p.day === day);
+          const count = clashes.filter((group) => group[0].day === day).length;
           const picked = courses.filter((p) => packageIds.includes(p.id));
           return (
             <section key={day} aria-label={'Kelas ' + day}>
@@ -190,7 +221,11 @@ export function Timetable({
                 <p className="warning">
                   <TriangleAlert size={18} />
                   Waktu kelas {picked.map((p) => p.id).join(', ')} mungkin
-                  bertembung.
+                  bertembung.{' '}
+                  {count > 0 &&
+                    'Pada tahun 2026, ' +
+                      count +
+                      ' slot bertembung antara 9.00 hingga 11.00 pagi.'}
                 </p>
               )}
             </section>

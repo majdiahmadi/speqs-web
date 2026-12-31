@@ -9,8 +9,10 @@ import {
   ExternalLink,
   X,
   CalendarDays,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
+  LECTURERS,
   PACKAGES,
   PROGRAM_INFO,
   type PackageId,
@@ -23,8 +25,11 @@ import {
 } from '../utils/enrollment';
 import { MAX_SEARCH_LENGTH } from '../utils/storage';
 
+import { archiveId } from '../utils/timetable';
+import { TimetableArchive } from './TimetableArchive';
 import { PackageFinder } from './PackageFinder';
 import { Compare, Timetable } from './StudyTools';
+import { SubjectDialog } from './SubjectDialog';
 import type { StudyPlan } from '../utils/planner';
 const views = [
   { id: 'pakej-topik', label: 'Senarai', Icon: List },
@@ -32,6 +37,12 @@ const views = [
   { id: 'jadual', label: 'Jadual', Icon: CalendarDays },
 ];
 function currentView() {
+  if (!location.hash) return 'pakej-topik';
+  if (
+    location.hash === '#' + archiveId ||
+    location.hash.startsWith('#' + archiveId + '/')
+  )
+    return archiveId;
   if (PACKAGES.some((p) => location.hash === '#kelas-' + p.id)) return 'jadual';
   return views.find((v) => location.hash === '#' + v.id)?.id;
 }
@@ -48,14 +59,32 @@ export function CurriculumSection({
 }) {
   const ids = plan.packageIds;
   const [view, setView] = useState(() => currentView() ?? 'pakej-topik');
+  const [archive, setArchive] = useState<{
+    visit: number;
+    profileId?: string;
+  }>({ visit: 0 });
   const [day, setDay] = useState<'semua' | ScheduleDay>('semua');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<PackageId[]>([]);
   const [destination, setDestination] = useState<{ id: string } | null>(null);
+  const [activeSubject, setActiveSubject] = useState<{
+    pkgId: PackageId;
+    index: number;
+  } | null>(null);
   useEffect(() => {
     function navigate() {
+      setActiveSubject(null);
       const next = currentView();
       if (next) setView(next);
+      if (next === archiveId) {
+        const profileId = LECTURERS.find(
+          (person) => location.hash === '#' + archiveId + '/' + person.id,
+        )?.id;
+        // Following the same profile again restores its filter after a manual search.
+        setArchive((prev) => ({ visit: prev.visit + 1, profileId }));
+        setDestination({ id: archiveId });
+        return;
+      }
       const course = PACKAGES.find((p) =>
         p.subjects.some((s) => location.hash === '#subjek-' + s.id),
       );
@@ -74,7 +103,10 @@ export function CurriculumSection({
     if (!destination) return;
     const heading = document.getElementById(destination.id);
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: 'start' });
+    heading?.scrollIntoView({
+      block: 'start',
+      behavior: destination.id === archiveId ? 'instant' : 'auto',
+    });
   }, [destination]);
   const results = filterPackagesByQueryAndDay(PACKAGES, day, query);
   function search(next: string) {
@@ -106,11 +138,18 @@ export function CurriculumSection({
         <div className="study-nav">
           <span className="planner-target" id="banding" />
           <span className="planner-target" id="jadual" />
+          {view !== archiveId && (
+            <span className="planner-target" id={archiveId} />
+          )}
           <div role="group" aria-label="Paparan pakej">
             {views.map(({ id, Icon, label }) => (
               <a
                 key={id}
-                aria-current={view === id ? 'page' : undefined}
+                aria-current={
+                  (view === archiveId ? 'jadual' : view) === id
+                    ? 'page'
+                    : undefined
+                }
                 href={'#' + id}
                 onClick={() => setView(id)}
               >
@@ -127,8 +166,18 @@ export function CurriculumSection({
             }}
           />
         </div>
-        {view === 'banding' ? (
-          <Compare plan={plan} onTogglePackage={toggle} />
+        {view === archiveId ? (
+          <TimetableArchive
+            key={archive.visit}
+            profileId={archive.profileId}
+            selected={ids}
+          />
+        ) : view === 'banding' ? (
+          <Compare
+            plan={plan}
+            onTogglePackage={toggle}
+            onOpenSubject={(pkgId, index) => setActiveSubject({ pkgId, index })}
+          />
         ) : view === 'jadual' ? (
           <Timetable
             plan={plan}
@@ -241,8 +290,8 @@ export function CurriculumSection({
                     id={'topik-' + p.id}
                     hidden={!expanded}
                   >
-                    {p.subjects.map((sub) => (
-                      <div key={sub.id}>
+                    {p.subjects.map((sub, subIdx) => (
+                      <div key={sub.id} className="subject-item">
                         <h4
                           aria-current={
                             destination?.id === 'subjek-' + sub.id
@@ -253,8 +302,30 @@ export function CurriculumSection({
                           id={'subjek-' + sub.id}
                           tabIndex={-1}
                         >
-                          {sub.title}
+                          <button
+                            type="button"
+                            className="subject-btn"
+                            aria-haspopup="dialog"
+                            onClick={() =>
+                              setActiveSubject({ pkgId: p.id, index: subIdx })
+                            }
+                          >
+                            <span className="subject-btn-title">
+                              {sub.title}
+                            </span>
+                            <span className="subject-btn-cue">
+                              Sinopsis &amp; kandungan{' '}
+                              <ArrowUpRight size={15} />
+                            </span>
+                          </button>
                         </h4>
+                        <p className="subject-synopsis-preview">
+                          {subjectMatchesQuery(sub.synopsis, [], query) ? (
+                            <mark>{sub.synopsis}</mark>
+                          ) : (
+                            sub.synopsis
+                          )}
+                        </p>
                         <ul>
                           {sub.topics.map((t) => (
                             <li key={t}>
@@ -275,6 +346,22 @@ export function CurriculumSection({
           </>
         )}
       </div>
+      {activeSubject &&
+        (() => {
+          const pkg = PACKAGES.find((item) => item.id === activeSubject.pkgId);
+          if (!pkg) return null;
+          return (
+            <SubjectDialog
+              pkg={pkg}
+              subjectIndex={activeSubject.index}
+              chosen={ids.includes(pkg.id)}
+              query={query}
+              onNavigate={(index) => setActiveSubject({ pkgId: pkg.id, index })}
+              onTogglePackage={toggle}
+              onClose={() => setActiveSubject(null)}
+            />
+          );
+        })()}
     </section>
   );
 }
