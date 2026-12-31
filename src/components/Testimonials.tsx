@@ -1,3 +1,4 @@
+import { present, dismiss, panelEvents } from '../utils/motion';
 import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
 import { useMobile } from './MobileSheet';
@@ -128,7 +129,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
         onClick={() => {
           setOpened(true);
           setFailed(false);
-          dialog.current?.showModal();
+          present(dialog.current);
           viewport.current?.scrollTo(0, 0);
         }}
       >
@@ -147,6 +148,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
         <Maximize2 size={16} aria-hidden="true" />
       </button>
       <dialog
+        {...panelEvents}
         className="post-viewer"
         aria-labelledby="post-title"
         ref={dialog}
@@ -155,7 +157,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
           setOpened(false);
         }}
         onClick={(event) => {
-          if (event.target === dialog.current) dialog.current.close();
+          if (event.target === dialog.current) dismiss(dialog.current);
         }}
       >
         <div className="post-bar">
@@ -164,7 +166,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
             type="button"
             className="icon-btn"
             aria-label={chat ? 'Tutup mesej' : 'Tutup hantaran'}
-            onClick={() => dialog.current?.close()}
+            onClick={() => dismiss(dialog.current)}
           >
             <X />
           </button>

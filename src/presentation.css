@@ -991,13 +991,9 @@ body:has(.staff-dialog[open]) {
     animation-delay: 145ms;
   }
   .profile-main,
-  .compare,
-  .weekend,
-  .journey-detail,
-  .photo-dialog img {
+  .journey-detail {
     animation: arrive 0.26s ease-out;
   }
-  dialog[open],
   nav.open {
     animation: open-panel 0.22s ease-out;
   }
@@ -1013,12 +1009,20 @@ body:has(.staff-dialog[open]) {
   .faculty-list button:hover .profile-link svg {
     transform: translate(2px, -2px);
   }
+  @keyframes scroll-arrive {
+    from {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
   @supports (animation-timeline: view()) {
     .perks > div,
     .faculty-list > li,
     .programme-photos,
     .ceremony .cinema {
-      animation: arrive linear both;
+      animation: scroll-arrive linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 32%;
     }

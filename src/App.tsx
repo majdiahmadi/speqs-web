@@ -1,3 +1,4 @@
+import { present } from './utils/motion';
 import { useEffect, useRef, useState } from 'react';
 
 import { AboutAndBenefits } from './components/AboutAndBenefits';
@@ -188,7 +189,7 @@ export default function App() {
 
       <main id="kandungan-utama" tabIndex={-1}>
         <HeroSection
-          onFind={() => finder.current?.showModal()}
+          onFind={() => present(finder.current)}
           savedPlan={
             initial.remember &&
             remember &&

@@ -1,3 +1,4 @@
+import { present, dismiss, panelEvents } from '../utils/motion';
 import { useSyncExternalStore, useRef } from 'react';
 import { X } from 'lucide-react';
 import { SheetGrip } from './MobileSheet';
@@ -67,7 +68,7 @@ export function ReadingControl() {
         type="button"
         className="icon-btn reading"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => present(dialog.current)}
         aria-label="Tetapan bacaan dan data"
         title="Tetapan bacaan dan data"
         data-active={limited || large}
@@ -75,11 +76,12 @@ export function ReadingControl() {
         <span aria-hidden="true">Aa</span>
       </button>
       <dialog
+        {...panelEvents}
         ref={dialog}
         className="preferences mobile-sheet"
         aria-label="Tetapan bacaan dan data"
         onClick={(e) => {
-          if (e.currentTarget === e.target) dialog.current?.close();
+          if (e.currentTarget === e.target) dismiss(dialog.current);
         }}
       >
         <div>
@@ -88,7 +90,7 @@ export function ReadingControl() {
             <strong>Tetapan paparan</strong>
             <button
               className="icon-btn"
-              onClick={() => dialog.current?.close()}
+              onClick={() => dismiss(dialog.current)}
               aria-label="Tutup tetapan"
             >
               <X size={20} />

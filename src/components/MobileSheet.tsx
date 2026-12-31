@@ -1,4 +1,19 @@
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  present,
+  dismiss,
+  panelEvents,
+  gesture,
+  takeSheet,
+  releaseSheet,
+  motionAllowed,
+} from '../utils/motion';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { X } from 'lucide-react';
 
 const phone = window.matchMedia('screen and (max-width: 760px)');
@@ -19,39 +34,54 @@ export function useSheetLayout() {
 
 // Only the grip captures drags. The content keeps native scrolling and zoom.
 export function SheetGrip() {
-  const drag = useRef<{ id: number; y: number } | null>(null);
-  if (!useMobile()) return null;
+  const drag = useRef<{
+    id: number;
+    panel: HTMLDialogElement;
+    start: number;
+    track: ReturnType<typeof gesture>;
+  } | null>(null);
+  const mobile = useMobile();
+  useEffect(() => {
+    if (!mobile && drag.current) {
+      releaseSheet(drag.current.panel, 0, 0);
+      drag.current = null;
+    }
+  }, [mobile]);
+  if (!mobile) return null;
   return (
     <div
       className="sheet-grip"
       aria-hidden="true"
       onPointerDown={(e) => {
-        if (!e.isPrimary || e.button !== 0) return;
+        const panel = e.currentTarget.closest('dialog');
+        if (!panel || !e.isPrimary || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        drag.current = { id: e.pointerId, y: e.clientY };
+        drag.current = {
+          id: e.pointerId,
+          panel,
+          start: takeSheet(panel),
+          track: gesture(e.clientX, e.clientY, e.timeStamp),
+        };
       }}
       onPointerMove={(e) => {
-        if (drag.current?.id !== e.pointerId) return;
-        const distance = Math.max(0, e.clientY - drag.current.y);
-        const dialog = e.currentTarget.closest('dialog');
-        dialog?.classList.add('dragging');
-        dialog?.style.setProperty('--drag', distance + 'px');
+        const current = drag.current;
+        if (current?.id !== e.pointerId) return;
+        const { dy } = current.track(e.clientX, e.clientY, e.timeStamp);
+        if (motionAllowed())
+          current.panel.style.transform =
+            'translateY(' + Math.max(0, current.start + dy) + 'px)';
       }}
       onPointerUp={(e) => {
-        if (drag.current?.id !== e.pointerId) return;
-        const dialog = e.currentTarget.closest('dialog');
-        if (e.clientY - drag.current.y >= 72) {
-          dialog?.style.removeProperty('--drag');
-          dialog?.classList.remove('dragging');
-          dialog?.close();
-        }
+        const current = drag.current;
+        if (current?.id !== e.pointerId) return;
+        drag.current = null;
+        const { dy, vy } = current.track(e.clientX, e.clientY, e.timeStamp);
+        releaseSheet(current.panel, current.start + dy, vy);
       }}
       onLostPointerCapture={(e) => {
         if (drag.current?.id !== e.pointerId) return;
+        releaseSheet(drag.current.panel, 0, 0);
         drag.current = null;
-        const dialog = e.currentTarget.closest('dialog');
-        dialog?.classList.remove('dragging');
-        dialog?.style.removeProperty('--drag');
       }}
     />
   );
@@ -78,7 +108,7 @@ export function Sheet({
         className={className}
         aria-haspopup="dialog"
         onClick={() => {
-          dialog.current?.showModal();
+          present(dialog.current);
           onOpenChange(true);
           dialog.current?.scrollTo(0, 0);
         }}
@@ -86,16 +116,16 @@ export function Sheet({
         {trigger}
       </button>
       <dialog
+        {...panelEvents}
         ref={dialog}
         className="mobile-sheet adaptive-sheet"
         onClose={() => onOpenChange(false)}
         aria-label={title}
         onClick={(e) => {
-          if (
-            e.target === e.currentTarget ||
-            (e.target as Element).closest('a, [data-done]')
-          )
-            e.currentTarget.close();
+          const target = e.target as Element;
+          if (target.closest('a')) e.currentTarget.close();
+          else if (target === e.currentTarget || target.closest('[data-done]'))
+            dismiss(e.currentTarget);
         }}
       >
         <div>

@@ -293,22 +293,6 @@
   }
 }
 @media screen and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  dialog.mobile-sheet[open] {
-    animation: sheet-in 0.22s ease-out;
-    translate: 0 var(--drag, 0);
-    transition: translate 0.18s ease-out;
-  }
-  dialog.mobile-sheet.dragging {
-    transition: none;
-  }
-  @keyframes sheet-in {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
   .mobile-rail:not(.quote-rail) {
     scroll-behavior: smooth;
   }

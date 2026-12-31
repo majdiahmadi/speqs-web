@@ -1,3 +1,4 @@
+import { present, dismiss, panelEvents } from '../utils/motion';
 import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
 import { SheetGrip } from './MobileSheet';
@@ -84,7 +85,7 @@ export function LecturersSection() {
   }
   function show(next: number) {
     setIndex((next + results.length) % results.length);
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current?.open) present(dialog.current);
     dialog.current?.scrollTo(0, 0);
   }
   return (
@@ -199,11 +200,12 @@ export function LecturersSection() {
         </p>
       </div>
       <dialog
+        {...panelEvents}
         className="staff-dialog mobile-sheet"
         ref={dialog}
         aria-labelledby="staff-name"
         onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
+          if (e.target === dialog.current) dismiss(dialog.current);
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') show(index - 1);
@@ -216,7 +218,7 @@ export function LecturersSection() {
             <button
               className="icon-btn dismiss"
               aria-label="Tutup profil"
-              onClick={() => dialog.current?.close()}
+              onClick={() => dismiss(dialog.current)}
             >
               <X />
             </button>

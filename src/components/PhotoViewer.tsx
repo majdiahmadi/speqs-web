@@ -1,7 +1,16 @@
+import {
+  present,
+  dismiss,
+  panelEvents,
+  gesture,
+  committed,
+  motionAllowed,
+  spring,
+} from '../utils/motion';
 import { MediaImage } from './MediaImage';
 import { useLowData } from './ReadingControl';
 import { useMobile } from './MobileSheet';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Images } from 'lucide-react';
 import {
   INTRO_GALLERY_IDS,
@@ -31,21 +40,61 @@ export function PhotoViewer({
   const mobile = useMobile();
   const dialog = useRef<HTMLDialogElement>(null);
   const [src, caption] = album[position];
-  const start = useRef<{ x: number; y: number } | null>(null);
-  function move(by: number) {
+  const drag = useRef<{
+    track: ReturnType<typeof gesture>;
+    x: number;
+    y: number;
+  } | null>(null);
+  const incoming = useRef({ by: 0, speed: 0 });
+  function move(by: number, speed = 0) {
+    drag.current = null;
+    incoming.current = { by, speed };
     setPosition((i) => (i + by + album.length) % album.length);
   }
-  useEffect(() => {
-    dialog.current?.showModal();
+  function reset(img: HTMLImageElement) {
+    drag.current = null;
+    const from = img.style.transform;
+    img.style.removeProperty('transform');
+    if (from && motionAllowed())
+      img.animate([{ transform: from }, { transform: 'none' }], {
+        id: 'gallery',
+        duration: 250,
+        easing: spring(250),
+      });
+  }
+  function zoomed() {
+    return (window.visualViewport?.scale ?? 1) > 1;
+  }
+  useLayoutEffect(() => {
+    present(dialog.current);
   }, []);
+  // Only load the requested image. Never prefetch the rest of the album.
+  useLayoutEffect(() => {
+    const img = dialog.current?.querySelector('img');
+    const { by, speed } = incoming.current;
+    if (!img || !by || !motionAllowed()) return;
+    const distance = Math.min(innerWidth * 0.42, 220);
+    const duration = speed > 0 ? 290 : 210;
+    img.animate(
+      [
+        {
+          transform: 'translateX(' + by * (speed > 0 ? distance : 26) + 'px)',
+          opacity: 0.3,
+        },
+        { transform: 'none', opacity: 1 },
+      ],
+      { id: 'gallery', duration, easing: spring(duration, speed / distance) },
+    );
+  }, [src]);
   return (
     <dialog
+      {...panelEvents}
       className="photo-dialog"
       aria-label={title}
       ref={dialog}
       onClose={onClose}
       onClick={(e) => {
-        if (e.target === dialog.current) dialog.current.close();
+        if (e.target === dialog.current) dismiss(dialog.current);
       }}
       onKeyDown={(e) => {
         if (e.key === 'ArrowLeft') move(-1);
@@ -57,7 +106,7 @@ export function PhotoViewer({
           className="icon-btn"
           aria-label="Tutup galeri"
           onClick={() => {
-            dialog.current?.close();
+            dismiss(dialog.current);
           }}
         >
           <X />
@@ -67,29 +116,74 @@ export function PhotoViewer({
           key={src}
           src={src}
           alt={caption}
-          onTouchCancel={() => {
-            start.current = null;
-          }}
+          onTouchCancel={(e) => reset(e.currentTarget)}
           onTouchStart={(e) => {
-            start.current =
-              e.touches.length === 1
-                ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
-                : null;
+            const point = e.touches[0];
+            if (e.touches.length !== 1 || zoomed())
+              return reset(e.currentTarget);
+            // Take over an unfinished slide without letting its transform mask the drag.
+            const image = e.currentTarget;
+            const running =
+              image
+                .getAnimations?.()
+                .filter((motion) => motion.id === 'gallery') ?? [];
+            const matrix = getComputedStyle(image).transform;
+            let x = 0,
+              y = 0;
+            if (running.length && matrix !== 'none') {
+              const current = new DOMMatrix(matrix);
+              x = current.m41;
+              y = current.m42;
+              running.forEach((motion) => motion.cancel());
+              image.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+            }
+            drag.current = {
+              track: gesture(point.clientX, point.clientY, e.timeStamp),
+              x,
+              y,
+            };
+          }}
+          onTouchMove={(e) => {
+            if (!drag.current) return;
+            if (e.touches.length !== 1 || zoomed())
+              return reset(e.currentTarget);
+            const point = e.touches[0];
+            const { dx, dy } = drag.current.track(
+              point.clientX,
+              point.clientY,
+              e.timeStamp,
+            );
+            if (!motionAllowed()) return;
+            const horizontal = Math.abs(dx) > Math.abs(dy);
+            const x = drag.current.x + (horizontal ? dx : 0);
+            const y =
+              drag.current.y + (!horizontal && mobile ? Math.max(0, dy) : 0);
+            e.currentTarget.style.transform =
+              'translate(' + x + 'px,' + y + 'px)';
           }}
           onTouchEnd={(e) => {
-            if (start.current === null) return;
-            const dx = e.changedTouches[0].clientX - start.current.x;
-            const dy = e.changedTouches[0].clientY - start.current.y;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy))
-              move(dx > 0 ? -1 : 1);
-            else if (
+            if (!drag.current || zoomed() || e.touches.length)
+              return reset(e.currentTarget);
+            const point = e.changedTouches[0];
+            const { dx, dy, vx, vy } = drag.current.track(
+              point.clientX,
+              point.clientY,
+              e.timeStamp,
+            );
+            drag.current = null;
+            if (
+              Math.abs(dx) > Math.abs(dy) &&
+              committed(Math.abs(dx), vx * Math.sign(dx), 65)
+            ) {
+              move(dx > 0 ? -1 : 1, Math.abs(vx));
+            } else if (
               mobile &&
-              dy > 85 &&
               dy > Math.abs(dx) * 1.5 &&
-              (window.visualViewport?.scale ?? 1) <= 1
-            )
-              dialog.current?.close();
-            start.current = null;
+              committed(dy, vy, 95)
+            ) {
+              reset(e.currentTarget);
+              dismiss(dialog.current);
+            } else reset(e.currentTarget);
           }}
         />
         <div className="row">

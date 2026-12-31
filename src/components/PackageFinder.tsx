@@ -1,3 +1,4 @@
+import { present, dismiss, panelEvents } from '../utils/motion';
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, X, Check } from 'lucide-react';
 import {
@@ -132,12 +133,13 @@ export function PackageFinder({
     <>
       <button
         className="btn find-trigger"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => present(ref.current)}
         aria-haspopup="dialog"
       >
         <Compass size={20} /> Cari pakej saya
       </button>
       <dialog
+        {...panelEvents}
         className="finder"
         aria-labelledby="finder-title"
         ref={ref}
@@ -148,7 +150,7 @@ export function PackageFinder({
           }
         }}
         onClick={(e) => {
-          if (e.target === ref.current) ref.current.close();
+          if (e.target === ref.current) dismiss(ref.current);
         }}
       >
         <div>
@@ -159,7 +161,7 @@ export function PackageFinder({
             <button
               className="icon-btn"
               aria-label="Tutup panduan"
-              onClick={() => ref.current?.close()}
+              onClick={() => dismiss(ref.current)}
             >
               <X />
             </button>

@@ -1,3 +1,4 @@
+import { present, dismiss, panelEvents } from '../utils/motion';
 import { learningGoal } from '../data/learning';
 import { LECTURERS, ADMIN_CONTACTS } from '../data/speqsData';
 import { archiveId, profileHistory } from '../utils/timetable';
@@ -50,7 +51,7 @@ export function SubjectDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) present(dialog);
     dialog.scrollTo(0, 0);
   }, [pkg.id, subjectIndex]);
 
@@ -60,12 +61,13 @@ export function SubjectDialog({
 
   return (
     <dialog
+      {...panelEvents}
       ref={dialogRef}
       className="staff-dialog subject-dialog mobile-sheet"
       aria-labelledby="subject-dialog-title"
       onClose={onClose}
       onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close();
+        if (event.target === dialogRef.current) dismiss(dialogRef.current);
       }}
       onKeyDown={(event) => {
         if (event.key === 'ArrowLeft') move(-1);
@@ -79,7 +81,7 @@ export function SubjectDialog({
             type="button"
             className="icon-btn dismiss"
             aria-label="Tutup butiran subjek"
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => dismiss(dialogRef.current)}
           >
             <X />
           </button>
@@ -124,7 +126,7 @@ export function SubjectDialog({
           </button>
         </div>
 
-        <div className="profile-body subject-dialog-body">
+        <div className="profile-body subject-dialog-body" key={subject.id}>
           <h3>Sinopsis kursus</h3>
           <p className="subject-dialog-synopsis">{subject.synopsis}</p>
 

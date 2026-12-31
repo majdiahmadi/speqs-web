@@ -16,6 +16,21 @@ import './interactions.css';
 import './enrolment.css';
 import './learning.css';
 import './finder.css';
+
+// Some touch browsers don't focus buttons on click. Give native dialogs a
+// reliable return target, including when React mounts them after the click.
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!(event.target instanceof Element)) return;
+    const opener = event.target.closest<HTMLButtonElement>(
+      'button[aria-haspopup="dialog"]',
+    );
+    if (opener && document.activeElement !== opener)
+      opener.focus({ preventScroll: true });
+  },
+  true,
+);
 const archive = sitePath('konvokesyen');
 const isArchive =
   location.pathname === archive || location.pathname.startsWith(archive + '/');
