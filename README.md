@@ -29,6 +29,12 @@ The Pages workflow checks pull requests and releases. Only runs on `main` can pu
 
 The build checks the published file list, common credential patterns and SHA-256 hashes of the five approved feedback images. Review replacement images for names, phone numbers, avatars, signatures and metadata before updating the hashes in `scripts/check-build.mjs`. These checks supplement human review. Keep originals outside the repository.
 
+### Visitor checks
+
+The browser suite checks all six package links and 23 subject dialogs, keyboard focus return, one-step undo, data saving, PDF generation and QR decoding. It also runs automated axe checks on representative states. Use a real phone and screen reader for manual release reviews.
+
+The two reference screenshots under `scripts/visual/` cover the desktop opening and phone fee section. After an intentional layout change, build the project, run `npm run test:browser -- --update-visual`, inspect both images and run `npm run test:browser` again. Only use the update flag for reviewed changes. The screenshots stay outside the public build.
+
 ## Backup and recovery
 
 Run `npm run backup` after committing a release. A verified Git bundle in `~/SPeQS-backups` includes the current branch history, tracked media and code. Supply a directory with `npm run backup -- /path/to/backup` to use a separate drive. Keep a copy outside the working computer. Uncommitted files, repository settings, GitHub secrets and files outside Git are excluded.
@@ -72,3 +78,9 @@ Use `sitePath()` from `src/utils/sitePath.ts` for local links and public assets 
 - The convocation chapters and media references are in `src/data/convocation.ts`. The archive credits USIMTV and links to the full recordings.
 - The teaching roster has five featured profiles followed by Mohd Zohdi and 30 other lecturers. The [FPQS staff directory](https://fpqs.usim.edu.my/staff-directory-2-2/) supplies the names. Optional `timetableName` values connect a profile to the archived 2026 timetable. Related subjects do not confirm future teaching assignments.
 - Programme photographs and the five featured portraits come from the SPeQS website. The convocation gallery uses selections from the FPQS USIM 2026 album. Third-party materials remain the property of their respective owners.
+
+## Sharing and print
+
+Use `#pakej-A` through `#pakej-F` to expand a package and `#sinopsis-a-tajwid` to open a subject by ID. Existing `#subjek-…` links still point to the subject heading. Sharing strips query parameters and excludes personal selections. The downloadable recommendation card shows the selected packages, modes and fees. Its QR and the printable QR both open the public guide.
+
+The brochure is built on demand from programme data. Update `syllabusReviewed` only after reviewing package and subject names against a supplied syllabus. It does not record intake approval. When changing hosts, update `publicSite` in `src/utils/sitePath.ts`, the HTML metadata and script assertions. Both pages use the same brand preview image. Social apps may cache previews and ignore URL fragments.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { checkVisitors } from './visitor-check.mjs';
 import { preview } from 'vite';
 import { LECTURERS } from '../src/data/speqsData.ts';
 
@@ -262,6 +263,7 @@ try {
   );
   await desktop.keyboard.press('Escape');
   await checkWidth(desktop);
+  await checkVisitors(open, url, checkWidth);
   assert.deepEqual(errors, []);
   console.log(
     'Passed desktop layout, PDF, archive, photo recovery and internal links.',
