@@ -65,6 +65,8 @@ export const PROGRAM_INFO = {
   shortName: 'SPeQS',
   fullTitle: 'Pensijilan Pengajian Al-Quran & Sunnah (SPeQS)',
   inquiryIntake: 'April 2027',
+  // Publish "open" only after confirmation from the programme organiser.
+  intakeStatus: 'enquiries' as 'enquiries' | 'open' | 'closed',
   organizer: 'Fakulti Pengajian Quran dan Sunnah (FPQS)',
   organizerArabic: 'كلية دراسات القرآن والسنة',
   organizerEnglish: 'Faculty of Quranic and Sunnah Studies',
@@ -82,8 +84,10 @@ export const PROGRAM_INFO = {
   },
   installmentCount: 3,
   officialLinks: {
-    syllabusDoc: 'https://docs.google.com/document/d/1YWo2Rku6iiJSPQyvVgYy0u8WifsTb7eQKlHUFfrNUD0/edit',
-    faqDoc: 'https://docs.google.com/document/d/1KY1rWJutd7kvFcXmScsz6bqoTeWf1SAVqYpYdc6RT8M/edit',
+    syllabusDoc:
+      'https://docs.google.com/document/d/1YWo2Rku6iiJSPQyvVgYy0u8WifsTb7eQKlHUFfrNUD0/edit',
+    faqDoc:
+      'https://docs.google.com/document/d/1KY1rWJutd7kvFcXmScsz6bqoTeWf1SAVqYpYdc6RT8M/edit',
     convocationFacebook:
       'https://www.facebook.com/permalink.php?story_fbid=pfbid0r59FiAFXHkBSXBioCTfWQw2niKHZjStdim41zFJJRNFdhDNg5rbArsETFmKMC8vGl&id=100086640675904',
     convocationYoutubeId: 'qaTU4lRf1Dg',

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, X, Check } from 'lucide-react';
+import { calculateFeeSummary } from '../utils/enrollment';
 import { PACKAGES } from '../data/speqsData';
 import {
   byId,
@@ -42,13 +43,14 @@ function Choices<T extends string>({
 
 type Answers = Partial<Preferences>;
 export function PackageFinder({
+  dialog: ref,
   plan,
   onApply,
 }: {
+  dialog: React.RefObject<HTMLDialogElement | null>;
   plan: StudyPlan;
   onApply: (next: StudyPlan) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
   const [answers, set] = useState<Answers>({ count: 1 });
@@ -90,7 +92,6 @@ export function PackageFinder({
         className="btn find-trigger"
         onClick={() => {
           ref.current?.showModal();
-          go(step);
         }}
         aria-haspopup="dialog"
       >
@@ -101,6 +102,10 @@ export function PackageFinder({
         className="finder"
         aria-labelledby="finder-title"
         ref={ref}
+        onToggle={(e) => {
+          if (e.currentTarget.open)
+            heading.current?.focus({ preventScroll: true });
+        }}
         onClick={(e) => {
           if (e.target === ref.current) ref.current.close();
         }}
@@ -132,6 +137,10 @@ export function PackageFinder({
           </h2>
           {step === 0 && (
             <>
+              <p className="finder-guide">
+                Pilih minat anda, kemudian tentukan masa belajar. Anda boleh
+                ubah cadangan sebelum menghubungi urus setia.
+              </p>
               <Choices
                 title="Sejauh mana anda mengenali bidang ini?"
                 value={level}
@@ -230,6 +239,15 @@ export function PackageFinder({
                   semak tahap asas yang diperlukan dengan urus setia.
                 </p>
               )}
+              <p>
+                <strong>
+                  Jumlah yuran RM
+                  {calculateFeeSummary(
+                    ready.plan.packageIds,
+                  ).estimatedTotal?.toLocaleString('en-MY')}
+                </strong>{' '}
+                termasuk pendaftaran.
+              </p>
               {ready.suggestions.map(({ id, reason }) => (
                 <div key={id} className="match">
                   <h3>
@@ -245,6 +263,11 @@ export function PackageFinder({
                   <small>{reason}</small>
                 </div>
               ))}
+              <p className="finder-guide">
+                Tekan “Guna cadangan” untuk menyemak jadual. Kemudian pilih
+                “Semak pilihan” untuk mendapatkan pelan PDF atau bertanya
+                melalui WhatsApp.
+              </p>
               <button className="doc" onClick={reset}>
                 Mula semula
               </button>

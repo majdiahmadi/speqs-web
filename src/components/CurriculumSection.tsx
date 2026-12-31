@@ -47,11 +47,13 @@ function currentView() {
   return views.find((v) => location.hash === '#' + v.id)?.id;
 }
 export function CurriculumSection({
+  finder,
   plan,
   onToggleMode,
   onApply,
   onTogglePackage: toggle,
 }: {
+  finder: React.RefObject<HTMLDialogElement | null>;
   plan: StudyPlan;
   onToggleMode: (id: PackageId) => void;
   onApply: (plan: StudyPlan) => void;
@@ -159,6 +161,7 @@ export function CurriculumSection({
             ))}
           </div>
           <PackageFinder
+            dialog={finder}
             plan={plan}
             onApply={(next) => {
               onApply(next);

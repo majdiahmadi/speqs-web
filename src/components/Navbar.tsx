@@ -6,10 +6,10 @@ import type { ThemeMode } from '../utils/storage';
 
 const links = [
   ['atas', 'Program'],
-  ['tenaga-pengajar', 'Pensyarah'],
   ['pakej-topik', 'Pakej'],
-  ['konvokesyen', 'Konvokesyen'],
   ['yuran-daftar', 'Yuran'],
+  ['tenaga-pengajar', 'Pensyarah'],
+  ['konvokesyen', 'Konvokesyen'],
   ['soalan-lazim', 'Soalan Lazim'],
 ];
 
@@ -63,6 +63,9 @@ export function Navbar({
   }, []);
   useEffect(() => {
     if (!open) return;
+    header.current
+      ?.querySelector<HTMLAnchorElement>('nav a')
+      ?.focus({ preventScroll: true });
     const desktop = matchMedia('(min-width:1081px)');
     function resize() {
       if (desktop.matches) setOpen(false);
@@ -100,10 +103,11 @@ export function Navbar({
       ))}
       <div className="shortcuts">
         <strong>Pintasan</strong>
+        <a href="#testimoni">Suara peserta</a>
         <a href="#banding">Bandingkan pakej</a>
         <a href="#jadual">Jadual kelas</a>
         <a href="#perjalanan">Perjalanan peserta</a>
-        <a href="#pilihan">
+        <a href={selectedCount ? '#pilihan' : '#yuran-daftar'}>
           {selectedCount
             ? 'Pilihan saya (' + selectedCount + ')'
             : 'Hubungi urus setia'}

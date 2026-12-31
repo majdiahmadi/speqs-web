@@ -8,14 +8,16 @@ export function FloatingSelectionBar({
   isVisible: boolean;
 }) {
   if (!ids.length || !isVisible) return null;
+  const summary = calculateFeeSummary(ids);
   return (
     <aside className="float" aria-label="Ringkasan pilihan">
       <div className="wrap row">
         <div>
-          <strong>Pakej {ids.join(', ')}</strong>
-          {calculateFeeSummary(ids).hasSameDayOverlap && (
-            <small>Kelas pada hari yang sama</small>
-          )}
+          <strong>RM{summary.estimatedTotal?.toLocaleString('en-MY')}</strong>
+          <small>
+            Pakej {ids.join(', ')}
+            {summary.hasSameDayOverlap && ' · Semak jadual'}
+          </small>
         </div>
         <a className="btn" href="#pilihan">
           Semak pilihan

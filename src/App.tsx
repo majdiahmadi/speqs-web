@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { AboutAndBenefits } from './components/AboutAndBenefits';
 import { CurriculumSection } from './components/CurriculumSection';
@@ -13,6 +13,7 @@ import { PricingAndRegister } from './components/PricingAndRegister';
 import { Testimonials } from './components/Testimonials';
 import { Convocation } from './components/Convocation';
 import { type PackageId, type PaymentMode } from './data/speqsData';
+import { calculateFeeSummary } from './utils/enrollment';
 import { normalizePlan, toggleCourse, toggleMode } from './utils/planner';
 import { StudentJourney } from './components/StudentJourney';
 import {
@@ -29,6 +30,7 @@ import {
 } from './utils/storage';
 
 export default function App() {
+  const finder = useRef<HTMLDialogElement>(null);
   const [initial] = useState(loadSelection);
   const [remember, setRemember] = useState(initial.remember);
   const [storageError, setStorageError] = useState(false);
@@ -149,24 +151,23 @@ export default function App() {
       <OfflineBanner />
       <div className="sr-only" role="status">
         {selectedPackageIds.length
-          ? 'Pilihan pakej ' + selectedPackageIds.join(', ')
+          ? 'Pilihan pakej ' +
+            selectedPackageIds.join(', ') +
+            ', jumlah RM' +
+            calculateFeeSummary(selectedPackageIds).estimatedTotal
           : 'Tiada pakej dipilih'}
       </div>
 
       <main id="kandungan-utama" tabIndex={-1}>
-        <HeroSection />
+        <HeroSection onFind={() => finder.current?.showModal()} />
 
-        <AboutAndBenefits />
-        <LecturersSection />
         <CurriculumSection
+          finder={finder}
           plan={plan}
           onApply={setPlan}
           onToggleMode={(id) => setPlan((prev) => toggleMode(prev, id))}
           onTogglePackage={handleTogglePackage}
         />
-        <StudentJourney />
-        <Convocation />
-        <Testimonials />
         <PricingAndRegister
           recordedIds={recordedIds}
           selectedPackageIds={selectedPackageIds}
@@ -179,6 +180,11 @@ export default function App() {
           onPaymentModeChange={setPaymentMode}
         />
 
+        <StudentJourney />
+        <AboutAndBenefits />
+        <LecturersSection />
+        <Convocation />
+        <Testimonials />
         <FaqSection />
       </main>
 

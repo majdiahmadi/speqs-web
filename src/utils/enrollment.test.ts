@@ -76,7 +76,7 @@ describe('buildWhatsAppUrl', () => {
     expect(url).toContain('https://wa.me/60133422995?text=');
     const decoded = decodeURIComponent(url.split('?text=')[1]);
     expect(decoded).toContain('RM490/pakej (termasuk pendaftaran)');
-    expect(decoded).toContain('April 2027');
+    expect(decoded).toContain(PROGRAM_INFO.inquiryIntake);
     expect(decoded).not.toContain('Ogos 2026');
   });
 

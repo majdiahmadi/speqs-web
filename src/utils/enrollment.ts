@@ -66,9 +66,13 @@ export function buildRegistrationMessage(
   const summary = calculateFeeSummary(selectedPackageIds);
 
   const intro =
-    'Assalamualaikum, saya ingin bertanya tentang SPeQS bagi ambilan ' +
-    PROGRAM_INFO.inquiryIntake +
-    '.';
+    PROGRAM_INFO.intakeStatus === 'closed'
+      ? 'Assalamualaikum, saya ingin bertanya tentang ambilan SPeQS seterusnya selepas ' +
+        PROGRAM_INFO.inquiryIntake +
+        '.'
+      : 'Assalamualaikum, saya ingin bertanya tentang SPeQS bagi ambilan ' +
+        PROGRAM_INFO.inquiryIntake +
+        '.';
   if (!summary.count && paymentMode === 'penuh')
     return (
       intro +

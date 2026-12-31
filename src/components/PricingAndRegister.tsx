@@ -12,6 +12,8 @@ import {
   buildRegistrationMessage,
   buildWhatsAppUrl,
 } from '../utils/enrollment';
+import { Intake } from './Intake';
+import { PlanExport } from './PlanExport';
 interface Props {
   remember: boolean;
   onRemember: (remember: boolean) => void;
@@ -60,9 +62,10 @@ export function PricingAndRegister({
         <div>
           <h2>Yuran dan pendaftaran</h2>
           <p className="lead">
-            Berminat dengan ambilan {info.inquiryIntake}? Hubungi urus setia
-            melalui WhatsApp untuk mengesahkan tarikh kelas, yuran dan pautan
-            pendaftaran.
+            <Intake />.{' '}
+            {info.intakeStatus === 'closed'
+              ? 'Hubungi urus setia untuk bertanya tentang ambilan seterusnya.'
+              : 'Hubungi urus setia melalui WhatsApp untuk mengesahkan tarikh kelas, yuran dan pautan pendaftaran.'}
           </p>
           <div className="normal-price-box">
             <span className="normal-price-label">{pricing.label}</span>
@@ -167,6 +170,13 @@ export function PricingAndRegister({
               Simpan pilihan pada peranti ini untuk lawatan seterusnya
             </label>
           )}
+          {ids.length > 0 && (
+            <PlanExport
+              packageIds={ids}
+              recordedIds={recordedIds}
+              paymentMode={paymentMode}
+            />
+          )}
           {storageError && (
             <small role="status">
               Storan pelayar tidak tersedia. Semak tetapan pelayar untuk
@@ -226,8 +236,9 @@ export function PricingAndRegister({
             ))}
           </div>
           <small>
-            Hantar mesej kepada urus setia untuk mendapatkan pautan pendaftaran
-            rasmi.
+            {info.intakeStatus === 'closed'
+              ? 'Tanya urus setia tentang ambilan seterusnya.'
+              : 'Hantar mesej kepada urus setia untuk mendapatkan pautan pendaftaran rasmi.'}
           </small>
         </div>
       </div>

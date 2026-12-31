@@ -32,6 +32,8 @@ Use `sitePath()` from `src/utils/sitePath.ts` for local links and public assets 
 
 - Programme details, lecturer profiles and package topics are in `src/data/speqsData.ts`. Check current intake details with the [programme organisers](https://sites.google.com/view/speqs/).
 - The 2026 archive uses the six package timetables revised on 2 September 2026. Each row in `src/data/timetable2026.ts` contains the package, week, date, source page and two consecutive classes. The search, lecturer matches and historical clashes are in `src/utils/timetable.ts`. Keep future dates and lecturer assignments separate from this archive.
+- Set `PROGRAM_INFO.inquiryIntake` and `PROGRAM_INFO.intakeStatus` in `src/data/speqsData.ts` before deploying each intake. Use `enquiries` while dates are pending, `open` once the organiser confirms registration, and `closed` after it ends. The site does not accept registration or payment. Confirm the six weekend allocations before publishing any change. Keep the 2026 archive separate.
+- The PDF generator loads only after a download request. Downloads and printing use the current selection on the device.
 - When the fee changes, update the package rate and the structured offer in `index.html` together. Tests check that the two prices agree. Enquiry links use the contacts in `src/data/speqsData.ts`.
 - The convocation chapters and media references are in `src/data/convocation.ts`. The archive credits USIMTV and links to the full recordings.
 - Programme photographs and portraits come from the SPeQS website. The convocation gallery uses selections from the FPQS USIM 2026 album. Third-party materials remain the property of their respective owners.

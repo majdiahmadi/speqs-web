@@ -5,10 +5,11 @@ import {
   BookOpen,
   GraduationCap,
   ArrowDown,
-  Play,
+  Compass,
   Landmark,
 } from 'lucide-react';
-import { PACKAGES, TOTAL_SUBJECT_COUNT } from '../data/speqsData';
+import { Intake } from './Intake';
+import { PACKAGES, PROGRAM_INFO, TOTAL_SUBJECT_COUNT } from '../data/speqsData';
 const facts = [
   { icon: CalendarDays, title: '16 minggu', detail: 'Sabtu atau Ahad' },
   {
@@ -27,7 +28,7 @@ const facts = [
     detail: 'Dikeluarkan oleh FPQS, USIM',
   },
 ];
-export function HeroSection() {
+export function HeroSection({ onFind }: { onFind: () => void }) {
   return (
     <section id="atas" aria-labelledby="program">
       <div className="hero">
@@ -42,18 +43,25 @@ export function HeroSection() {
               Al-Quran <span>&amp;</span> Sunnah
             </h1>
             <p>
-              Belajar al-Quran dan Sunnah secara dalam talian bersama pensyarah
-              Fakulti Pengajian Quran dan Sunnah (FPQS), USIM.
+              Belajar dalam talian bersama pensyarah FPQS USIM.
             </p>
+            <a href="#yuran-daftar" className="offer">
+              <Intake />
+              <span>
+                <strong>RM{PROGRAM_INFO.pricing.normalSingle}</strong> setiap
+                pakej, termasuk pendaftaran
+              </span>
+            </a>
             <div className="actions">
-              <a className="btn ts-button" href="#pakej-topik">
-                Teroka Pakej <ArrowDown size={19} />
-              </a>
-              <a href="#konvokesyen" className="watch">
-                <span>
-                  <Play size={14} fill="currentColor" />
-                </span>{' '}
-                Video Konvokesyen
+              <button
+                className="btn ts-button"
+                onClick={onFind}
+                aria-haspopup="dialog"
+              >
+                <Compass size={19} /> Cari pakej saya
+              </button>
+              <a href="#pakej-topik" className="watch">
+                Semua pakej <ArrowDown size={17} />
               </a>
             </div>
           </div>
