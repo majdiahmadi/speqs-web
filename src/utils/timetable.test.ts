@@ -55,9 +55,51 @@ describe('Archived 2026 timetable', () => {
     ]);
   });
   it('finds a lecturer by short name and full profile name', () => {
-    for (const [i, l] of LECTURERS.entries()) {
+    const counts: Record<string, number> = {
+      'ahmad-sanusi': 2,
+      'muhammad-arif': 4,
+      'shamsul-hakim': 7,
+      'sobri-ellias': 5,
+      'anuar-hasin': 2,
+      'mohd-zohdi': 8,
+      'mohd-fauzi': 2,
+      'muhammad-fawwaz': 4,
+      'muhammad-hafiz': 5,
+      'mahyuddin-hashim': 4,
+      'mohd-yusuf': 1,
+      noornajihan: 4,
+      nurulwahidah: 6,
+      'robiatul-adawiyah': 4,
+      'a-irwan': 3,
+      'abd-muhaimin': 5,
+      'abdulloh-salaeh': 4,
+      'hayati-hussin': 6,
+      'helimy-aris': 3,
+      kauthar: 2,
+      maisarah: 7,
+      'mohd-nor-adzhar': 9,
+      'mohd-zahir': 6,
+      'muhammad-yusry': 3,
+      nidzamuddin: 5,
+      norazman: 2,
+      norzulaili: 0,
+      'nur-afifi': 7,
+      'nur-atiqah': 5,
+      shumsudin: 3,
+      'siti-mardhiyah': 2,
+      'syed-chaedar': 4,
+      zainora: 8,
+      zulhilmi: 1,
+      walid: 3,
+      zamrie: 3,
+    };
+    for (const l of LECTURERS) {
       const history = profileHistory(l.id);
-      expect(history.count).toBe([2, 4, 7, 5, 2][i]);
+      expect(history.count, l.id).toBe(counts[l.id]);
+      if (!history.count) {
+        expect(l.timetableName).toBeUndefined();
+        continue;
+      }
       for (const name of [l.name, history.name]) {
         const matches = findSessions(name, 0, ids, '');
         expect(matches).toHaveLength(history.count);

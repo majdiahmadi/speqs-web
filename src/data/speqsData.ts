@@ -16,9 +16,10 @@ export interface Lecturer {
   id: string;
   name: string;
   expertise: string;
-  qualifications: string[];
+  qualifications?: string[];
+  timetableName?: string;
   subjects: string[];
-  portrait: { x: number; y: number; width: number };
+  portrait?: { x: number; y: number; width: number };
 }
 
 export interface SubjectItem {
@@ -108,12 +109,14 @@ export const ADMIN_CONTACTS: AdminContact[] = [
   },
 ];
 
-// Academic fields and degrees from the FPQS staff directory. The links
-// below point to related subjects, not teaching assignments.
+// Roster supplied by SPeQS. Names follow the FPQS staff directory. Subject
+// links reflect areas of study, not assignments for the next intake.
+// Keep the original five first and Mohd Zohdi sixth.
 export const FACULTY_DIRECTORY = 'https://fpqs.usim.edu.my/kepakaran/';
 export const LECTURERS: Lecturer[] = [
   {
     id: 'ahmad-sanusi',
+    timetableName: 'Ahmad Sanusi',
     name: 'Prof. Madya Dr. Ahmad Sanusi Azmi',
     expertise: 'Sirah Nabawiyyah, hadis dan orientalisme',
     qualifications: [
@@ -126,6 +129,7 @@ export const LECTURERS: Lecturer[] = [
   },
   {
     id: 'muhammad-arif',
+    timetableName: 'Muhammad Arif',
     name: 'Prof. Madya Dr. Muhammad Arif Musa',
     expertise: 'Al-Quran, hadis dan perbandingan agama',
     qualifications: [
@@ -138,6 +142,7 @@ export const LECTURERS: Lecturer[] = [
   },
   {
     id: 'shamsul-hakim',
+    timetableName: 'Mohd Shamsul Hakim',
     name: 'Dr. Mohd Shamsul Hakim Abd Samad',
     expertise: 'Tafsir, tajwid dan qiraat',
     qualifications: [
@@ -150,6 +155,7 @@ export const LECTURERS: Lecturer[] = [
   },
   {
     id: 'sobri-ellias',
+    timetableName: 'Mohd Sobri',
     name: 'Dr. Mohd Sobri Ellias',
     expertise: 'Tafsir al-Quran dan psikospiritual',
     qualifications: [
@@ -162,6 +168,7 @@ export const LECTURERS: Lecturer[] = [
   },
   {
     id: 'anuar-hasin',
+    timetableName: 'Anuar Hasin',
     name: 'Dr. Anuar Hasin',
     expertise: 'Tarannum, tajwid dan qiraat',
     qualifications: [
@@ -170,6 +177,247 @@ export const LECTURERS: Lecturer[] = [
     ],
     subjects: ['a-tajwid', 'd-qiraat-intro'],
     portrait: { x: 1260, y: 303, width: 222 },
+  },
+  // Additional profiles use the 2026 teaching topics where available.
+  {
+    id: 'mohd-zohdi',
+    name: 'Prof. Madya Dr. Mohd Zohdi bin Mohd Amin',
+    timetableName: 'Mohd Zohdi',
+    expertise: 'Hadis tematik, hadis fitan dan tazkiyah al-nafs',
+    subjects: [
+      'b-hadith-tematik',
+      'd-fitan',
+      'd-tazkiyah',
+      'c-sumber-hukum',
+      'f-amal-rutin',
+    ],
+  },
+  {
+    id: 'mohd-fauzi',
+    name: 'Prof. Dr. Mohd Fauzi Mohd Amin',
+    timetableName: 'Mohd Fauzi',
+    expertise: 'Ulum al-Hadis',
+    subjects: ['a-ulum-hadith'],
+  },
+  {
+    id: 'mahyuddin-hashim',
+    name: 'Prof. Madya Dr. Mahyuddin Hashim',
+    timetableName: 'Mahyuddin',
+    expertise: 'Tafsir, ulum al-Quran dan amalan harian',
+    subjects: ['a-ulum-quran', 'b-tafsir', 'f-amal-rutin'],
+  },
+  {
+    id: 'mohd-yusuf',
+    name: 'Prof. Madya Dr. Mohd Yusuf Ismail',
+    timetableName: 'Mohd Yusuf',
+    expertise: 'Hadis fitan dan peristiwa akhir zaman',
+    subjects: ['d-fitan'],
+  },
+  {
+    id: 'muhammad-fawwaz',
+    name: 'Prof. Madya Dr. Muhammad Fawwaz Muhammad Yusoff',
+    timetableName: 'Muhamad Fawwaz',
+    expertise: 'Kajian orientalis terhadap al-Quran dan Sunnah',
+    subjects: ['c-orientalis'],
+  },
+  {
+    id: 'muhammad-hafiz',
+    name: 'Prof. Madya Dr. Muhammad Hafiz Saleh',
+    timetableName: 'Muhammad Hafiz',
+    expertise: 'Tajwid dan qiraat',
+    subjects: ['a-tajwid', 'b-tajwid-lanjutan', 'e-qiraat-lanjutan'],
+  },
+  {
+    id: 'noornajihan',
+    name: 'Prof. Madya Dr. Noornajihan Ja’afar',
+    timetableName: 'Noornajihan',
+    expertise: 'Ulum al-Hadis, kekeluargaan dan isu semasa',
+    subjects: ['a-ulum-hadith', 'f-keluarga', 'e-isu-semasa'],
+  },
+  {
+    id: 'nurulwahidah',
+    name: 'Prof. Madya Dr. Nurulwahidah Fauzi',
+    timetableName: 'Nurulwahidah',
+    expertise: 'Sirah Rasul dan fiqh sirah',
+    subjects: ['c-sirah', 'f-fiqh-sirah'],
+  },
+  {
+    id: 'robiatul-adawiyah',
+    name: 'Prof. Madya Dr. Robiatul Adawiyah Mohd @ Amat',
+    timetableName: 'Robiatul Adawiyah',
+    expertise: 'Tafsir ayat hukum dan amalan harian',
+    subjects: ['d-ahkam', 'f-amal-rutin'],
+  },
+  {
+    id: 'a-irwan',
+    name: 'Dr. A. Irwan Santeri Doll Kawaid',
+    timetableName: 'A. Irwan Santeri',
+    expertise: 'Takhrij dan ulum al-Hadis',
+    subjects: ['b-takhrij', 'a-ulum-hadith'],
+  },
+  {
+    id: 'abd-muhaimin',
+    name: 'Dr. Abd. Muhaimin Ahmad',
+    timetableName: 'Abd Muhaimin',
+    expertise: 'Qiraat, tajwid dan penulisan mushaf',
+    subjects: ['e-qiraat-lanjutan', 'b-tajwid-lanjutan', 'f-rasm'],
+  },
+  {
+    id: 'abdulloh-salaeh',
+    name: 'Dr. Abdulloh Salaeh',
+    timetableName: 'Abdulloh Salaeh',
+    expertise: 'Tafsir dan i’jaz al-Quran',
+    subjects: ['b-tafsir', 'c-ijaz'],
+  },
+  {
+    id: 'hayati-hussin',
+    name: 'Dr. Hayati Hussin',
+    timetableName: 'Hayati',
+    expertise: 'Qiraat, tajwid dan penulisan mushaf',
+    subjects: [
+      'd-qiraat-intro',
+      'e-qiraat-lanjutan',
+      'b-tajwid-lanjutan',
+      'f-rasm',
+    ],
+  },
+  {
+    id: 'helimy-aris',
+    name: 'Dr. Helimy Aris',
+    timetableName: 'Helimy',
+    expertise: 'Sumber hukum syarak',
+    subjects: ['c-sumber-hukum'],
+  },
+  {
+    id: 'kauthar',
+    name: 'Dr. Kauthar Abd Kadir',
+    timetableName: 'Kauthar',
+    expertise: 'Tafsir ayat hukum',
+    subjects: ['d-ahkam'],
+  },
+  {
+    id: 'maisarah',
+    name: 'Dr. Maisarah Saidin',
+    timetableName: 'Maisarah',
+    expertise: 'Sirah, hadis kekeluargaan dan sains',
+    subjects: ['c-sirah', 'f-fiqh-sirah', 'f-keluarga', 'e-sains'],
+  },
+  {
+    id: 'mohd-nor-adzhar',
+    name: 'Dr. Mohd Nor Adzhar Ibrahim',
+    timetableName: 'Mohd Nor Adzhar',
+    expertise: 'Tafsir ayat hukum, hadis tematik dan kekeluargaan',
+    subjects: ['d-ahkam', 'b-hadith-tematik', 'f-keluarga', 'a-ulum-hadith'],
+  },
+  {
+    id: 'mohd-zahir',
+    name: 'Dr. Mohd Zahir Abdul Rahman',
+    timetableName: 'Mohd Zahir',
+    expertise: 'Hadis, penemuan sains dan isu semasa',
+    subjects: ['e-sains', 'e-isu-semasa', 'f-amal-rutin'],
+  },
+  {
+    id: 'muhammad-yusry',
+    name: 'Dr. Muhammad Yusry Affandy Md Isa',
+    timetableName: 'Muhammad Yusry Affandy',
+    expertise: 'Tadabbur al-Quran dan tafsir ayat hukum',
+    subjects: ['e-tadabbur', 'd-ahkam'],
+  },
+  {
+    id: 'nidzamuddin',
+    name: 'Dr. Nidzamuddin Zakaria',
+    timetableName: 'Nidzamuddin',
+    expertise: 'Sirah, fiqh sirah dan tazkiyah al-nafs',
+    subjects: ['c-sirah', 'f-fiqh-sirah', 'd-tazkiyah'],
+  },
+  {
+    id: 'norazman',
+    name: 'Dr. Norazman Alias',
+    timetableName: 'Norazman',
+    expertise: 'Qiraat lanjutan',
+    subjects: ['e-qiraat-lanjutan'],
+  },
+  {
+    id: 'norzulaili',
+    name: 'Dr. Norzulaili Mohd Ghazali',
+    expertise: 'Pengajian hadis',
+    subjects: ['a-ulum-hadith'],
+  },
+  {
+    id: 'nur-afifi',
+    name: 'Dr. Nur Afifi bin Alit',
+    timetableName: 'Nur Afifi',
+    expertise: 'Takhrij, hadis tematik dan sirah',
+    subjects: [
+      'b-takhrij',
+      'b-hadith-tematik',
+      'e-isu-semasa',
+      'c-sirah',
+      'f-fiqh-sirah',
+    ],
+  },
+  {
+    id: 'nur-atiqah',
+    name: 'Dr. Nur Atiqah Abdul Aziz',
+    timetableName: 'Nur Atiqah',
+    expertise: 'Asas tajwid dan tajwid lanjutan',
+    subjects: ['a-tajwid', 'b-tajwid-lanjutan'],
+  },
+  {
+    id: 'shumsudin',
+    name: 'Dr. Shumsudin Yabi',
+    timetableName: 'Shumsudin',
+    expertise: 'Ulum al-Hadis dan takhrij',
+    subjects: ['a-ulum-hadith', 'b-takhrij'],
+  },
+  {
+    id: 'siti-mardhiyah',
+    name: 'Dr. Siti Mardhiyah Kamal Azhar',
+    timetableName: 'Siti Mardhiyah',
+    expertise: 'Tadabbur dan ulum al-Quran',
+    subjects: ['e-tadabbur', 'a-ulum-quran'],
+  },
+  {
+    id: 'syed-chaedar',
+    name: 'Dr. Syed Mohammad Chaedar Syed Abdurrahman Al Yahya',
+    timetableName: 'Syed Mohammad Chaedar',
+    expertise: 'I’jaz, tadabbur dan ulum al-Quran',
+    subjects: ['c-ijaz', 'e-tadabbur', 'a-ulum-quran'],
+  },
+  {
+    id: 'zainora',
+    name: 'Dr. Zainora Daud',
+    timetableName: 'Zainora',
+    expertise: 'Qiraat, tajwid dan tadabbur al-Quran',
+    subjects: [
+      'd-qiraat-intro',
+      'e-qiraat-lanjutan',
+      'a-tajwid',
+      'b-tajwid-lanjutan',
+      'e-tadabbur',
+      'f-rasm',
+    ],
+  },
+  {
+    id: 'zulhilmi',
+    name: 'Dr. Zulhilmi Mohamed Nor',
+    timetableName: 'Zulhilmi',
+    expertise: 'Sumber hukum syarak',
+    subjects: ['c-sumber-hukum'],
+  },
+  {
+    id: 'walid',
+    name: 'Ustaz Walid Mohd Said',
+    timetableName: 'Ustaz Walid',
+    expertise: 'Tajwid dan penulisan mushaf',
+    subjects: ['a-tajwid', 'f-rasm'],
+  },
+  {
+    id: 'zamrie',
+    name: 'Ustaz Zamrie Ibrahim @ Musa',
+    timetableName: 'Ustaz Zamrie',
+    expertise: 'Ulum al-Quran dan tafsir ayat hukum',
+    subjects: ['a-ulum-quran', 'd-ahkam'],
   },
 ];
 

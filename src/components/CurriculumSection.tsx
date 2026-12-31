@@ -80,7 +80,9 @@ export function CurriculumSection({
       if (next) setView(next);
       if (next === archiveId) {
         const profileId = LECTURERS.find(
-          (person) => location.hash === '#' + archiveId + '/' + person.id,
+          (person) =>
+            person.timetableName &&
+            location.hash === '#' + archiveId + '/' + person.id,
         )?.id;
         // Following the same profile again restores its filter after a manual search.
         setArchive((prev) => ({ visit: prev.visit + 1, profileId }));

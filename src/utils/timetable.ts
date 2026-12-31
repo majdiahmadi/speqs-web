@@ -8,13 +8,17 @@ export const weeks = Array.from(new Set(timetableRows.map((row) => row[1])));
 
 // Match the short names actually printed in the timetable. A match is
 // evidence of a scheduled class, not confirmation of attendance.
-const printedNames: Record<string, string> = {
-  'ahmad-sanusi': 'Ahmad Sanusi',
-  'muhammad-arif': 'Muhammad Arif',
-  'shamsul-hakim': 'Mohd Shamsul Hakim',
-  'sobri-ellias': 'Mohd Sobri',
-  'anuar-hasin': 'Anuar Hasin',
-};
+const byPrintedName = new Map(
+  LECTURERS.flatMap((person) =>
+    person.timetableName ? [[person.timetableName, person] as const] : [],
+  ),
+);
+
+function printedName(lecturer: string) {
+  // The PDFs vary the titles and give Shumsudin's surname in just one slot.
+  const name = lecturer.replace(/^.*?\bDr\.?\s+/, '');
+  return name === 'Shumsudin Yabi' ? 'Shumsudin' : name;
+}
 
 export function dayOf(date: string): ScheduleDay {
   return new Date(date).getUTCDay() === 6 ? 'Sabtu' : 'Ahad';
@@ -27,10 +31,7 @@ function searchKey(text: string) {
 export const sessions = timetableRows.flatMap(
   ([pkg, week, date, page, ...classes]) =>
     classes.map(([subject, topic, lecturer], slot) => {
-      const shortName = lecturer.split('Dr. ').at(-1);
-      const profile = LECTURERS.find(
-        (person) => printedNames[person.id] === shortName,
-      );
+      const profile = byPrintedName.get(printedName(lecturer));
       return {
         pkg,
         week,
@@ -51,7 +52,7 @@ export type Session = (typeof sessions)[number];
 export function profileHistory(id: string) {
   const matches = sessions.filter((s) => s.profileId === id);
   return {
-    name: printedNames[id],
+    name: LECTURERS.find((person) => person.id === id)?.timetableName ?? '',
     subjects: [...new Set(matches.map((s) => s.subject))],
     count: matches.length,
   };

@@ -397,6 +397,130 @@ footer .brand-crest img {
   }
 }
 /* Faculty directory */
+.faculty-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.faculty-heading > div:first-child {
+  flex: 1 1 420px;
+}
+.faculty-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: min(100%, 22rem);
+  background: var(--paper);
+  color: var(--body);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding-inline: 14px 4px;
+}
+.faculty-search svg,
+.faculty-directory svg {
+  flex-shrink: 0;
+}
+.faculty-search input {
+  height: 50px;
+  font-size: 1rem;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.faculty-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.faculty-search input::placeholder {
+  color: var(--body);
+}
+.faculty-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.faculty-status:not(:empty) {
+  margin-top: 24px;
+  color: var(--body);
+}
+.faculty-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 36px auto 0;
+  min-height: 50px;
+  border-radius: 9px;
+  border: 1px solid var(--control);
+  padding: 10px 20px;
+  font-weight: 650;
+  color: var(--control);
+}
+.faculty-toggle:hover {
+  background: var(--highlight);
+}
+.faculty-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.faculty-directory:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 5%;
+  margin-top: 20px;
+}
+.faculty-directory li {
+  border-top: 1px solid var(--line);
+}
+.faculty-directory button {
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 18px 6px;
+}
+.faculty-directory strong {
+  font: 600 1.35rem/1.16 var(--serif);
+  display: block;
+  letter-spacing: -0.01em;
+}
+.faculty-directory small {
+  display: block;
+  margin-top: 5px;
+  color: var(--body);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.faculty-directory svg,
+.faculty-directory button:is(:focus-visible, :hover) strong {
+  color: var(--accent);
+}
+.profile-bar .dismiss:only-child {
+  margin-left: auto;
+}
+.person.text-profile {
+  display: block;
+}
+.text-profile #staff-name {
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .faculty-directory:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .faculty-search {
+    width: 100%;
+  }
+  .faculty-toggle {
+    margin-top: 12px;
+    width: 100%;
+  }
+}
 .faculty-list {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

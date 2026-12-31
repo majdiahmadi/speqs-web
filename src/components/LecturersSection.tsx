@@ -1,9 +1,14 @@
 import { useLowData } from './ReadingControl';
 import { archiveId, profileHistory } from '../utils/timetable';
+import { findLecturers } from '../utils/lecturers';
+import { sanitizeSearchQuery } from '../utils/enrollment';
+import { MAX_SEARCH_LENGTH } from '../utils/storage';
 import { sitePath } from '../utils/sitePath';
 import { useRef, useState } from 'react';
 import {
   GraduationCap,
+  ChevronDown,
+  Search,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -18,7 +23,9 @@ import {
 } from '../data/speqsData';
 
 function Portrait({ person }: { person: Lecturer }) {
-  if (useLowData())
+  const limited = useLowData();
+  if (!person.portrait) return null;
+  if (limited)
     return (
       <span className="portrait portrait-lite" aria-hidden="true">
         <GraduationCap />
@@ -44,10 +51,23 @@ function Portrait({ person }: { person: Lecturer }) {
   );
 }
 
+const featured = LECTURERS.slice(0, 5);
+const additional = LECTURERS.slice(featured.length);
+
 export function LecturersSection() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
-  const current = LECTURERS[index];
+  const search = useRef<HTMLInputElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length > 0;
+  const results = searching ? findLecturers(query) : LECTURERS;
+  const entries = searching ? results : additional;
+  const current = results[index] ?? LECTURERS[0];
+  function clearSearch() {
+    setQuery('');
+    search.current?.focus();
+  }
   const past = profileHistory(current.id);
   const archiveHref = '#' + archiveId + '/' + current.id;
   function followLink(href: string) {
@@ -60,29 +80,102 @@ export function LecturersSection() {
       );
   }
   function show(next: number) {
-    setIndex((next + LECTURERS.length) % LECTURERS.length);
+    setIndex((next + results.length) % results.length);
     if (!dialog.current?.open) dialog.current?.showModal();
     dialog.current?.scrollTo(0, 0);
   }
   return (
     <section id="tenaga-pengajar" className="block-section tint">
       <div className="wrap teachers">
-        <h2>Tenaga pengajar</h2>
-        <p className="lead">
-          Kenali pensyarah SPeQS dari Fakulti Pengajian Quran dan Sunnah, USIM.
+        <div className="faculty-heading">
+          <div>
+            <h2>Tenaga pengajar</h2>
+            <p className="lead">
+              Kenali {LECTURERS.length} tenaga pengajar SPeQS dari Fakulti
+              Pengajian Quran dan Sunnah, USIM.
+            </p>
+          </div>
+          <div className="faculty-search">
+            <Search size={19} aria-hidden="true" />
+            <input
+              ref={search}
+              type="search"
+              aria-label="Cari pengajar mengikut nama atau subjek"
+              placeholder="Cari nama atau subjek"
+              maxLength={MAX_SEARCH_LENGTH}
+              value={query}
+              onChange={(e) => setQuery(sanitizeSearchQuery(e.target.value))}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') clearSearch();
+              }}
+            />
+            {query && (
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={clearSearch}
+                aria-label="Kosongkan carian pengajar"
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+        </div>
+        {!searching && (
+          <ul className="faculty-list">
+            {featured.map((person, i) => (
+              <li key={person.id}>
+                <button onClick={() => show(i)} aria-haspopup="dialog">
+                  <Portrait person={person} />
+                  <span className="bio">
+                    <strong>{person.name}</strong>
+                    <small>{person.expertise}</small>
+                    <span className="profile-link">
+                      Lihat profil <ArrowUpRight size={16} />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="faculty-status" role="status">
+          {searching &&
+            (results.length
+              ? results.length + ' pengajar sepadan'
+              : 'Tiada padanan. Cuba nama lain atau subjek seperti tajwid.')}
         </p>
-        <ul className="faculty-list">
-          {LECTURERS.map((person, i) => (
+        {!searching && (
+          <button
+            type="button"
+            className="faculty-toggle"
+            aria-controls="faculty-directory"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded
+              ? 'Ringkaskan senarai'
+              : 'Lihat ' + additional.length + ' pengajar lagi'}
+            <ChevronDown size={19} aria-hidden="true" />
+          </button>
+        )}
+        <ul
+          id="faculty-directory"
+          className="faculty-directory"
+          hidden={!searching && !expanded}
+        >
+          {entries.map((person, i) => (
             <li key={person.id}>
-              <button onClick={() => show(i)} aria-haspopup="dialog">
-                <Portrait person={person} />
-                <span className="bio">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => show(searching ? i : i + featured.length)}
+              >
+                <span>
                   <strong>{person.name}</strong>
                   <small>{person.expertise}</small>
-                  <span className="profile-link">
-                    Lihat profil <ArrowUpRight size={16} />
-                  </span>
                 </span>
+                <ArrowUpRight size={19} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -123,26 +216,30 @@ export function LecturersSection() {
             >
               <X />
             </button>
-            <div className="controls">
-              <button
-                className="icon-btn"
-                aria-label="Pensyarah sebelumnya"
-                onClick={() => show(index - 1)}
-              >
-                <ArrowLeft />
-              </button>
-              {index + 1} / {LECTURERS.length}
-              <button
-                className="icon-btn"
-                aria-label="Pensyarah seterusnya"
-                onClick={() => show(index + 1)}
-              >
-                <ArrowRight />
-              </button>
-            </div>
+            {results.length > 1 && (
+              <div className="controls">
+                <button
+                  className="icon-btn"
+                  aria-label="Pensyarah sebelumnya"
+                  onClick={() => show(index - 1)}
+                >
+                  <ArrowLeft />
+                </button>
+                {index + 1} / {results.length}
+                <button
+                  className="icon-btn"
+                  aria-label="Pensyarah seterusnya"
+                  onClick={() => show(index + 1)}
+                >
+                  <ArrowRight />
+                </button>
+              </div>
+            )}
           </div>
           <div className="profile-main" key={current.id}>
-            <div className="person">
+            <div
+              className={current.portrait ? 'person' : 'person text-profile'}
+            >
               <Portrait person={current} />
               <div aria-live="polite">
                 <h2 id="staff-name">{current.name}</h2>
@@ -150,12 +247,16 @@ export function LecturersSection() {
               </div>
             </div>
             <div className="profile-body">
-              <h3>Kelayakan akademik</h3>
-              <ul>
-                {current.qualifications.map((q) => (
-                  <li key={q}>{q}</li>
-                ))}
-              </ul>
+              {current.qualifications && (
+                <>
+                  <h3>Kelayakan akademik</h3>
+                  <ul>
+                    {current.qualifications.map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
               {past.count > 0 && (
                 <div className="past-profile">
                   <h3>Dalam jadual 2026</h3>
@@ -163,11 +264,13 @@ export function LecturersSection() {
                     Jadual menyenaraikan nama {past.name}. Tugasan bagi
                     pengambilan baharu belum disahkan.
                   </small>
-                  <ul>
-                    {past.subjects.map((title) => (
-                      <li key={title}>{title}</li>
-                    ))}
-                  </ul>
+                  {current.qualifications && (
+                    <ul>
+                      {past.subjects.map((title) => (
+                        <li key={title}>{title}</li>
+                      ))}
+                    </ul>
+                  )}
                   <a
                     className="doc"
                     href={archiveHref}
@@ -179,8 +282,7 @@ export function LecturersSection() {
               )}
               <h3>Subjek berkaitan</h3>
               <small>
-                Padanan mengikut bidang kepakaran. Sahkan pensyarah setiap kelas
-                dengan urus setia.
+                Sahkan pensyarah bagi setiap kelas dengan urus setia.
               </small>
               {current.subjects.map((id) => {
                 const course = PACKAGES.find((p) =>
