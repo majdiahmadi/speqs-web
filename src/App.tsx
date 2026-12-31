@@ -5,6 +5,7 @@ import { CurriculumSection } from './components/CurriculumSection';
 import { FaqSection } from './components/FaqSection';
 import { FloatingSelectionBar } from './components/FloatingSelectionBar';
 import { Footer } from './components/Footer';
+import { OnlineHelp } from './components/OnlineHelp';
 import { HeroSection } from './components/HeroSection';
 import { LecturersSection } from './components/LecturersSection';
 import { Navbar } from './components/Navbar';
@@ -185,6 +186,7 @@ export default function App() {
         <LecturersSection />
         <Convocation />
         <Testimonials />
+        <OnlineHelp />
         <FaqSection />
       </main>
 

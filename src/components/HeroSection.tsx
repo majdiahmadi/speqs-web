@@ -8,6 +8,7 @@ import {
   Compass,
   Landmark,
 } from 'lucide-react';
+import { useLowData } from './ReadingControl';
 import { Intake } from './Intake';
 import { PACKAGES, PROGRAM_INFO, TOTAL_SUBJECT_COUNT } from '../data/speqsData';
 const facts = [
@@ -29,6 +30,7 @@ const facts = [
   },
 ];
 export function HeroSection({ onFind }: { onFind: () => void }) {
+  const limited = useLowData();
   return (
     <section id="atas" aria-labelledby="program">
       <div className="hero">
@@ -66,14 +68,16 @@ export function HeroSection({ onFind }: { onFind: () => void }) {
             </div>
           </div>
         </div>
-        <img
-          className="scene"
-          src={sitePath('images/pengajian.webp')}
-          width="1942"
-          height="809"
-          fetchPriority="high"
-          alt="Al-Quran di atas rehal kayu"
-        />
+        {!limited && (
+          <img
+            className="scene"
+            src={sitePath('images/pengajian.webp')}
+            width="1942"
+            height="809"
+            fetchPriority="high"
+            alt="Al-Quran di atas rehal kayu"
+          />
+        )}
       </div>
       <div className="facts">
         <dl className="wrap">

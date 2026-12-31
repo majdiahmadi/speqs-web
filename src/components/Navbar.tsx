@@ -103,6 +103,7 @@ export function Navbar({
       ))}
       <div className="shortcuts">
         <strong>Pintasan</strong>
+        <a href="#bantuan">Bantuan kelas</a>
         <a href="#testimoni">Suara peserta</a>
         <a href="#banding">Bandingkan pakej</a>
         <a href="#jadual">Jadual kelas</a>

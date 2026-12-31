@@ -1,3 +1,4 @@
+import { useLowData } from './ReadingControl';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Images } from 'lucide-react';
 import {
@@ -102,42 +103,51 @@ export function PhotoViewer({
   );
 }
 export function ProgrammePhotos() {
+  const limited = useLowData();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
     <figure className="programme-photos">
-      <div className="programme-mosaic">
-        {introPhotos.slice(0, 3).map((photo, i) => (
-          <button
-            key={photo.id}
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={
-              i === 0
-                ? 'Lihat ' +
-                  introPhotos.length +
-                  ' foto · ' +
-                  photo.caption
-                : 'Lihat foto · ' + photo.caption
-            }
-            onClick={() => setOpenIndex(i)}
-          >
-            <img
-              src={still(photo.id, i !== 0)}
-              alt={photo.caption}
-              loading="lazy"
-              decoding="async"
-              width={i === 0 ? 1600 : 600}
-              height={i === 0 ? 1067 : 400}
-            />
-            {i === 0 && (
-              <span>
-                <Images size={17} aria-hidden="true" /> {introPhotos.length}{' '}
-                foto
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {limited ? (
+        <button
+          className="doc"
+          aria-haspopup="dialog"
+          onClick={() => setOpenIndex(0)}
+        >
+          <Images size={18} />
+          Lihat foto program
+        </button>
+      ) : (
+        <div className="programme-mosaic">
+          {introPhotos.slice(0, 3).map((photo, i) => (
+            <button
+              key={photo.id}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={
+                i === 0
+                  ? 'Lihat ' + introPhotos.length + ' foto · ' + photo.caption
+                  : 'Lihat foto · ' + photo.caption
+              }
+              onClick={() => setOpenIndex(i)}
+            >
+              <img
+                src={still(photo.id, i !== 0)}
+                alt={photo.caption}
+                loading="lazy"
+                decoding="async"
+                width={i === 0 ? 1600 : 600}
+                height={i === 0 ? 1067 : 400}
+              />
+              {i === 0 && (
+                <span>
+                  <Images size={17} aria-hidden="true" /> {introPhotos.length}{' '}
+                  foto
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <figcaption>
         <a
           href={PROGRAM_INFO.officialLinks.convocationFacebook}

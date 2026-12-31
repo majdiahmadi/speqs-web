@@ -1,7 +1,9 @@
+import { useLowData } from './ReadingControl';
 import { archiveId, profileHistory } from '../utils/timetable';
 import { sitePath } from '../utils/sitePath';
 import { useRef, useState } from 'react';
 import {
+  GraduationCap,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -16,6 +18,12 @@ import {
 } from '../data/speqsData';
 
 function Portrait({ person }: { person: Lecturer }) {
+  if (useLowData())
+    return (
+      <span className="portrait portrait-lite" aria-hidden="true">
+        <GraduationCap />
+      </span>
+    );
   const { x, y, width } = person.portrait;
   return (
     <span className="portrait" aria-hidden="true">

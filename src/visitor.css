@@ -185,3 +185,169 @@
     padding-top: 9pt;
   }
 }
+
+/* Reading and media preferences */
+.reading[data-active='true'] {
+  background: var(--highlight);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.preferences {
+  position: fixed;
+  inset: calc(var(--head) + 6px) max(4vw, (100vw - 1370px)/2) auto auto;
+  margin: 0;
+  width: min(370px, 92vw);
+  max-height: calc(100dvh - var(--head) - 16px);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 10px 20px 12px;
+  box-shadow: 0 14px 48px #00182330;
+}
+.preferences::backdrop {
+  background: #00172540;
+}
+.preferences .row {
+  margin: 0 -8px 5px 0;
+}
+.preferences label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  cursor: pointer;
+  font-weight: 650;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.preferences input {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--navy);
+}
+.preferences small {
+  display: block;
+  font-weight: 450;
+  color: var(--body);
+  margin-top: 5px;
+  font-size: 0.93rem;
+}
+.online-help .wrap > div > svg {
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.online-help .doc {
+  gap: 8px;
+}
+.online-help summary {
+  gap: 16px;
+  min-height: 52px;
+}
+details summary span[aria-hidden='true'] {
+  font-size: min(1.65rem, 30px);
+  line-height: 1;
+}
+.online-help summary span {
+  flex: none;
+}
+[data-media='limited'] .hero .intro {
+  align-items: center;
+  text-align: center;
+  padding-block: 42px;
+  min-height: 0;
+  margin: auto;
+  width: min(100%, 780px);
+}
+[data-media='limited'] .intro .actions {
+  justify-content: center;
+}
+[data-media='limited'] .story-layout,
+[data-media='limited'] .ceremony-story {
+  display: block;
+  max-width: 780px;
+}
+[data-media='limited'] .story-intro h3 {
+  max-width: none;
+}
+[data-media='limited'] .chapters a {
+  grid-template-columns: 1fr auto;
+}
+[data-media='limited'] .portrait-lite {
+  display: grid;
+  place-items: center;
+  background: var(--highlight);
+  color: var(--accent);
+}
+[data-media='limited'] .gallery-open,
+[data-media='limited'] .ceremony-story > .doc {
+  display: flex;
+  margin: 20px 0;
+  gap: 9px;
+}
+[data-reading='large']
+  :is(
+    .choose,
+    .doc,
+    .study-nav a,
+    .story-tabs button,
+    .questions label,
+    .filters button,
+    .categories button,
+    .options button,
+    .milestones button
+  ) {
+  min-height: 50px;
+}
+[data-reading='large']
+  :is(.lead, .intro p, .reader blockquote, .story-intro p) {
+  text-wrap: pretty;
+  line-height: 1.7;
+}
+[data-reading='large'] :is(.hero .scene, .hero:after) {
+  display: none;
+}
+[data-reading='large'] .hero .intro {
+  width: min(100%, 850px);
+  margin: auto;
+  min-height: 0;
+  align-items: center;
+  text-align: center;
+  padding-block: 42px;
+}
+[data-reading='large'] .intro .actions {
+  justify-content: center;
+}
+[data-reading='large'] .story-layout {
+  grid-template-columns: 1fr;
+  max-width: 850px;
+}
+[data-reading='large'] .intro .offer {
+  font-size: 1.05rem;
+}
+[data-reading='large'] :is(.intro .actions .btn, .intro .watch) {
+  font-size: 1rem;
+  min-height: 50px;
+}
+@media (max-width: 420px) {
+  [data-reading='large'] .intro .actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+  [data-reading='large'] .story-picker select {
+    font-size: 0.88rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  .story-stage img,
+  .story-stage {
+    animation: none;
+    transition: none;
+  }
+}

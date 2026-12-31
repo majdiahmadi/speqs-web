@@ -28,6 +28,7 @@ export function Footer({ home = '' }: { home?: string }) {
           <a href={home + '#yuran-daftar'}>Yuran dan pendaftaran</a>
           <a href={sitePath('konvokesyen/')}>Arkib konvokesyen</a>
           <a href={home + '#testimoni'}>Testimoni</a>
+          <a href={home + '#bantuan'}>Bantuan kelas dalam talian</a>
           <a href={home + '#soalan-lazim'}>Soalan lazim</a>
         </div>
         <div>
@@ -62,8 +63,8 @@ export function Footer({ home = '' }: { home?: string }) {
               “Kosongkan” dalam bahagian Pilihan anda untuk memadamkannya.
             </p>
             <p>
-              Tema dan saiz teks disimpan dalam pelayar. Anda boleh memadamkan
-              data laman melalui tetapan pelayar.
+              Tema, mod bacaan dan tetapan jimat data disimpan dalam pelayar.
+              Anda boleh memadamkan data laman melalui tetapan pelayar.
             </p>
             <p>
               Apabila anda membuka pautan WhatsApp, draf mesej disertakan dalam

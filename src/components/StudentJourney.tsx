@@ -39,8 +39,8 @@ const journey = [
     icon: MonitorPlay,
     title: 'Ikuti kelas hujung minggu',
     body: 'Sertai kelas dalam talian pada hari Sabtu atau Ahad sepanjang 16 minggu. Jika waktu dua kelas bertembung, ikuti satu secara langsung dan satu lagi melalui rakaman.',
-    href: '#jadual',
-    link: 'Lihat jadual',
+    href: '#bantuan',
+    link: 'Panduan masuk kelas',
   },
   {
     label: 'Ulang kaji',
