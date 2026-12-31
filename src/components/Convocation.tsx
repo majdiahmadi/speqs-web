@@ -35,6 +35,17 @@ import { Brand } from './Navbar';
 import { Footer } from './Footer';
 import { OfflineBanner } from './OfflineBanner';
 
+function gallerySizes(id: string, lead: boolean) {
+  const full = still(id);
+  const small = still(id, true);
+  return lead && small !== full
+    ? {
+        srcSet: small + ' 600w, ' + full + ' 1600w',
+        sizes: '(max-width: 760px) 94vw, 55vw',
+      }
+    : {};
+}
+
 const watchUrl = (id: string, at = 0) =>
   'https://www.youtube.com/watch?v=' + id + (at ? '&t=' + at + 's' : '');
 const date = '19 Disember 2026';
@@ -374,6 +385,7 @@ function CeremonyUniqueness() {
             >
               <MediaImage
                 src={still(photo.id, i !== 0)}
+                {...gallerySizes(photo.id, i === 0)}
                 alt={photo.caption}
                 loading="lazy"
                 decoding="async"
@@ -515,6 +527,7 @@ function Gallery() {
                 decoding="async"
                 alt={photo.caption}
                 src={still(photo.id, i !== 0)}
+                {...gallerySizes(photo.id, i === 0)}
                 width={photo.originalJpeg ? 2048 : i === 0 ? 1600 : 600}
                 height={photo.originalJpeg ? 1365 : i === 0 ? 1067 : 400}
               />
