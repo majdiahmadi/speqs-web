@@ -412,43 +412,24 @@ export const INTRO_GALLERY_IDS = [
 
 export interface CeremonyStoryChapter {
   readonly id: PhotoTheme;
-  readonly tabLabel: string;
-  readonly heading: string;
-  readonly summary: string;
   readonly photoIds: readonly [string, string, string];
 }
 
 export const CEREMONY_STORY_CHAPTERS: readonly CeremonyStoryChapter[] = [
   {
     id: 'generasi',
-    tabLabel: 'Pelbagai generasi',
-    heading: 'Belajar pada setiap usia',
-    summary:
-      'Selama 16 minggu, peserta SPeQS mengikuti kuliah dalam talian. Pada hari konvokesyen, peserta muda dan warga emas duduk sebaris di dewan USIM, masing-masing berjubah biru.',
     photoIds: ['fpqs-48', 'fpqs-14', 'fpqs-24'],
   },
   {
     id: 'keluarga',
-    tabLabel: 'Bersama tetamu',
-    heading: 'Di hadapan lensa',
-    summary:
-      'Ada yang membawa jambangan bunga. Ada yang berpelukan. Di hadapan latar ungu, peserta dan tetamu bergilir-gilir merakam kenangan bersama.',
     photoIds: ['fpqs-09', 'fpqs-21', 'fpqs-19'],
   },
   {
     id: 'rohani',
-    tabLabel: 'Syukur & ukhuwah',
-    heading: 'Doa dan persahabatan',
-    summary:
-      'Seorang tetamu membantu mengemaskan jubah peserta. Di dalam dewan, para hadirin menadah tangan ketika bacaan doa.',
     photoIds: ['fpqs-36', 'fpqs-37', 'fpqs-02'],
   },
   {
     id: 'pentas',
-    tabLabel: 'Pentas & majlis',
-    heading: 'Di pentas konvokesyen',
-    summary:
-      'Seorang peserta berucap di rostrum. Selepas acara di pentas, peserta dan tetamu memenuhi ruang dewan untuk bergambar bersama.',
     photoIds: ['fpqs-32', 'fpqs-33', 'fpqs-38'],
   },
 ];

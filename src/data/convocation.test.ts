@@ -93,7 +93,7 @@ describe('convocation archive', () => {
 
     const copy = [
       ...CONVOCATION_PHOTOS.map((p) => p.caption),
-      ...CEREMONY_STORY_CHAPTERS.flatMap((c) => [c.heading, c.summary]),
+      ...Object.values(PHOTO_THEME_LABELS),
     ].join(' ');
     expect(copy).not.toMatch(/bergraduasi|Dekan|Sidang [12]/i);
   });

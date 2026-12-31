@@ -73,10 +73,6 @@ body:has(.post-viewer[open]) {
   width: 100%;
   height: auto;
 }
-.post-viewer small {
-  padding: 10px 16px;
-  line-height: 1.35;
-}
 .story-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;

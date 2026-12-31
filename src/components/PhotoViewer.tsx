@@ -86,7 +86,8 @@ export function PhotoViewer({
             <ChevronLeft />
           </button>
           <span aria-live="polite">
-            {position + 1} / {album.length} · {caption}
+            {position + 1} / {album.length}
+            <span className="sr-only"> · {caption}</span>
           </span>
           <button
             className="icon-btn"
@@ -114,7 +115,7 @@ export function ProgrammePhotos() {
               i === 0
                 ? 'Lihat ' +
                   introPhotos.length +
-                  ' foto · Pelbagai usia · ' +
+                  ' foto · ' +
                   photo.caption
                 : 'Lihat foto · ' + photo.caption
             }
@@ -131,14 +132,13 @@ export function ProgrammePhotos() {
             {i === 0 && (
               <span>
                 <Images size={17} aria-hidden="true" /> {introPhotos.length}{' '}
-                foto · Pelbagai usia
+                foto
               </span>
             )}
           </button>
         ))}
       </div>
       <figcaption>
-        Foto konvokesyen ·{' '}
         <a
           href={PROGRAM_INFO.officialLinks.convocationFacebook}
           target="_blank"

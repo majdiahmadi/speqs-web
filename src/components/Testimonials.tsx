@@ -133,7 +133,7 @@ function ParticipantPost({
           height="968"
           alt={transcript + ' Foto sijil penyertaan Pakej B 2026.'}
         />
-        <small>Nama peserta dan tandatangan dirahsiakan.</small>
+        <span className="sr-only">Nama peserta dan tandatangan dirahsiakan.</span>
       </dialog>
     </>
   );
