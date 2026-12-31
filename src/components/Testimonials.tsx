@@ -1,3 +1,4 @@
+import { useLowData } from './ReadingControl';
 import { sitePath } from '../utils/sitePath';
 import { useRef, useState } from 'react';
 import {
@@ -99,6 +100,8 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(0);
   const [failed, setFailed] = useState(false);
+  const limited = useLowData();
+  const [opened, setOpened] = useState(false);
   const chat = story.source === 'whatsapp';
   const title = chat ? 'Mesej asal WhatsApp' : 'Hantaran peserta';
   const src = sitePath(story.postImage);
@@ -120,12 +123,13 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
         className="participant-post"
         aria-haspopup="dialog"
         onClick={() => {
+          setOpened(true);
           setFailed(false);
           dialog.current?.showModal();
           viewport.current?.scrollTo(0, 0);
         }}
       >
-        {chat ? (
+        {chat || limited ? (
           <MessageCircle size={19} aria-hidden="true" />
         ) : (
           <img loading="lazy" width="610" height="968" src={src} alt="" />
@@ -137,7 +141,10 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
         className="post-viewer"
         aria-labelledby="post-title"
         ref={dialog}
-        onClose={() => setZoom(0)}
+        onClose={() => {
+          setZoom(0);
+          setOpened(false);
+        }}
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}
@@ -160,7 +167,7 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
           aria-label={story.sourceLabel}
           tabIndex={0}
         >
-          {failed ? (
+          {!opened ? null : failed ? (
             <p role="status">
               Imej tidak dapat dimuatkan. {transcript} {story.context}
             </p>
@@ -213,7 +220,15 @@ function ParticipantPost({ story }: { story: TestimonialItem }) {
   );
 }
 
+const storyTitles: Record<string, string> = {
+  'sijil-2026': 'Hari sijil tiba',
+  t1: 'Belajar bersama dari jauh',
+  t2: 'Belajar dengan pensyarah',
+  t3: 'Apabila terlepas kelas',
+  t4: 'Perkongsian rakaman',
+};
 export function Testimonials() {
+  const limited = useLowData();
   const [current, setCurrent] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const quote = quotes[current];
@@ -249,6 +264,19 @@ export function Testimonials() {
               </button>
             </div>
           </div>
+          <label className="story-picker">
+            <span className="sr-only">Pilih kisah peserta</span>
+            <select
+              value={current}
+              onChange={(e) => move(Number(e.target.value) - current)}
+            >
+              {quotes.map((q, i) => (
+                <option key={q.id} value={i}>
+                  {storyTitles[q.id] ?? q.packageBadge}
+                </option>
+              ))}
+            </select>
+          </label>
           <div aria-live="polite" aria-atomic="true">
             <figure key={quote.id}>
               <Quote size={30} aria-hidden="true" />
@@ -285,7 +313,7 @@ export function Testimonials() {
           </button>
           <ParticipantPost key={quote.id} story={quote} />
         </div>
-        <CeremonyMemories />
+        {!limited && <CeremonyMemories />}
       </div>
     </section>
   );

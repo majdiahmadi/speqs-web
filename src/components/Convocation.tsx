@@ -1,6 +1,6 @@
 import { PROGRAM_INFO } from '../data/speqsData';
 import { sitePath } from '../utils/sitePath';
-import { ReadingControl } from './ReadingControl';
+import { ReadingControl, useLowData } from './ReadingControl';
 import { PhotoViewer } from './PhotoViewer';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -48,15 +48,22 @@ function Player({
   start?: boolean;
   home?: boolean;
 }) {
+  const limited = useLowData();
   const [playing, setPlaying] = useState(start);
   const [failed, setFailed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const { youtube, label, duration } = recording;
   const title =
     label + ' · Konvokesyen SPeQS' + (at ? ' · ' + formatTime(at) : '');
   const [offline, setOffline] = useState(
     start && !!youtube && !navigator.onLine,
   );
+  useEffect(() => {
+    if (playing && !failed && !offline)
+      video.current?.focus({ preventScroll: true });
+    if (failed || offline) trigger.current?.focus({ preventScroll: true });
+  }, [playing, failed, offline]);
   const url = watchUrl(youtube ?? '', at);
   if (youtube && recording.chapters.length)
     return (
@@ -64,7 +71,9 @@ function Player({
         <div className="screen">
           <a target="_blank" rel="noreferrer" href={url}>
             <span className="sr-only">Tonton di YouTube </span>
-            <img src={still(poster)} alt="" width="1280" height="720" />
+            {!limited && (
+              <img src={still(poster)} alt="" width="1280" height="720" />
+            )}
             <span className="play-mark">
               <Play size={24} fill="currentColor" />
             </span>
@@ -108,19 +117,22 @@ function Player({
             }}
           >
             <span className="sr-only">Mainkan </span>
-            <img
-              loading={home ? 'lazy' : 'eager'}
-              src={still(poster)}
-              alt=""
-              width="1280"
-              height="720"
-            />
+            {!limited && (
+              <img
+                loading={home ? 'lazy' : 'eager'}
+                src={still(poster)}
+                alt=""
+                width="1280"
+                height="720"
+              />
+            )}
             <span className="play-mark">
               <Play size={24} fill="currentColor" />
             </span>
             <span className="film-label">
               {label}
               {youtube && ' di YouTube'}
+              {limited && !youtube && ' · 16 MB'}
               <small>{at ? 'Dari ' + formatTime(at) : duration}</small>
             </span>
           </button>
@@ -139,11 +151,12 @@ function Player({
           />
         ) : (
           <video
+            ref={video}
             controls
             autoPlay
             playsInline
             aria-label={title}
-            poster={still(poster)}
+            poster={limited ? undefined : still(poster)}
             src={sitePath('konvo/sorotan-2026.mp4')}
             onError={() => setFailed(true)}
           >
@@ -156,6 +169,35 @@ function Player({
           </video>
         )}
       </div>
+      {!youtube && playing && !failed && (
+        <div
+          className="reel-seek"
+          role="group"
+          aria-label="Pilih detik dalam sorotan dua sidang"
+        >
+          {(
+            [
+              [4.25, 'Perarakan'],
+              [24.8, 'Penyampaian sijil'],
+              [37, 'Di pentas'],
+              [49.3, 'Doa'],
+            ] as const
+          ).map(([at, label]) => (
+            <button
+              key={at}
+              onClick={() => {
+                const player = video.current;
+                if (!player) return;
+                player.currentTime = at;
+                player.play().catch(() => player.focus());
+              }}
+            >
+              <span>{formatTime(Math.floor(at))}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {(youtube || playing) && (
         <div className="film-tools">
           {youtube && (
@@ -193,6 +235,48 @@ function FacultyHighlights() {
   );
 }
 
+const storyText: Record<PhotoTheme, string> = {
+  generasi:
+    'Baru mula mendalami al-Quran atau mahu kembali belajar selepas bersara? SPeQS terbuka kepada semua peringkat umur.',
+  keluarga:
+    'Antara kerja dan menjaga keluarga, hujung minggu pun boleh jadi sibuk. Rakaman memberi ruang untuk menyambung pelajaran apabila ada masa.',
+  rohani:
+    'Pertemuan bermula di kelas dalam talian. Pada hari konvokesyen, peserta berhimpun di Nilai untuk mendengar tilawah dan mengaminkan doa bersama.',
+  pentas:
+    'Selepas 16 minggu pengajian, peserta diraikan dalam dua sidang. Saksikan detik penyampaian sijil SPeQS pada sebelah pagi dan petang.',
+};
+
+function CeremonyHighlights() {
+  return (
+    <div className="ceremony-highlights">
+      <strong>Penyampaian sijil di YouTube</strong>
+      {recordings
+        .filter((r) => r.youtube && r.chapters.length)
+        .map((r) => {
+          const certificate = r.chapters.find((c) =>
+            c.title.startsWith('Sijil SPeQS'),
+          );
+          if (!certificate || !r.youtube) return null;
+          return (
+            <a
+              key={r.key}
+              href={watchUrl(r.youtube, certificate.at)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Play size={15} fill="currentColor" aria-hidden="true" />
+              {r.label}
+              <time dateTime={'PT' + certificate.at + 'S'}>
+                {formatTime(certificate.at)}
+              </time>
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          );
+        })}
+    </div>
+  );
+}
+
 const storyPhotos = CEREMONY_STORY_CHAPTERS.flatMap((chapter) =>
   getConvocationPhotos(chapter.photoIds),
 );
@@ -202,6 +286,7 @@ const storyAlbum = storyPhotos.map(
 const storyIndexById = new Map(storyPhotos.map((photo, i) => [photo.id, i]));
 
 function CeremonyUniqueness() {
+  const limited = useLowData();
   const [activeId, setActiveId] = useState<PhotoTheme>(
     CEREMONY_STORY_CHAPTERS[0].id,
   );
@@ -217,52 +302,66 @@ function CeremonyUniqueness() {
 
   return (
     <div className="wrap ceremony-story">
-      <h3>Satu pentas, pelbagai generasi</h3>
-      <div
-        className="story-tabs"
-        role="group"
-        aria-label="Tema keunikan konvokesyen"
-      >
-        {CEREMONY_STORY_CHAPTERS.map((chapter) => (
-          <button
-            key={chapter.id}
-            type="button"
-            aria-pressed={chapter.id === activeChapter.id}
-            onClick={() => setActiveId(chapter.id)}
-          >
-            {PHOTO_THEME_LABELS[chapter.id]}
-          </button>
-        ))}
-      </div>
+      <div className="story-intro">
+        <h3>Satu pentas, pelbagai generasi</h3>
+        <p aria-live="polite" aria-atomic="true">
+          {storyText[activeChapter.id]}
+        </p>
+        <div
+          className="story-tabs"
+          role="group"
+          aria-label="Tema keunikan konvokesyen"
+        >
+          {CEREMONY_STORY_CHAPTERS.map((chapter) => (
+            <button
+              key={chapter.id}
+              type="button"
+              aria-pressed={chapter.id === activeChapter.id}
+              onClick={() => setActiveId(chapter.id)}
+            >
+              {PHOTO_THEME_LABELS[chapter.id]}
+            </button>
+          ))}
+        </div>
 
-      <div className="story-stage" key={activeChapter.id}>
-        {chapterPhotos.map((photo, i) => (
-          <button
-            key={photo.id}
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={'Besarkan foto · ' + photo.caption}
-            onClick={() => openPhoto(photo.id)}
-          >
-            <img
-              src={still(photo.id, i !== 0)}
-              alt={photo.caption}
-              loading="lazy"
-              decoding="async"
-              width={i === 0 ? 1600 : 600}
-              height={i === 0 ? 1067 : 400}
-            />
-            <Maximize2 size={16} aria-hidden="true" />
-          </button>
-        ))}
+        <div className="story-archive-link">
+          <a className="doc" href={sitePath('konvokesyen/#galeri')}>
+            Lihat {ARCHIVE_ONLY_PHOTOS.length} lagi foto di arkib{' '}
+            <ArrowRight size={17} />
+          </a>
+        </div>
       </div>
-
-      <div className="story-archive-link">
-        <a className="doc" href={sitePath('konvokesyen/#galeri')}>
-          Lihat {ARCHIVE_ONLY_PHOTOS.length} lagi foto di arkib{' '}
-          <ArrowRight size={17} />
-        </a>
-      </div>
+      {limited ? (
+        <button
+          className="doc"
+          aria-haspopup="dialog"
+          onClick={() => openPhoto(chapterPhotos[0].id)}
+        >
+          <Maximize2 size={18} /> Lihat foto · {PHOTO_THEME_LABELS[activeId]}
+        </button>
+      ) : (
+        <div className="story-stage" key={activeChapter.id}>
+          {chapterPhotos.map((photo, i) => (
+            <button
+              key={photo.id}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={'Besarkan foto · ' + photo.caption}
+              onClick={() => openPhoto(photo.id)}
+            >
+              <img
+                src={still(photo.id, i !== 0)}
+                alt={photo.caption}
+                loading="lazy"
+                decoding="async"
+                width={i === 0 ? 1600 : 600}
+                height={i === 0 ? 1067 : 400}
+              />
+              <Maximize2 size={16} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
 
       {viewerIndex !== null && (
         <PhotoViewer
@@ -284,10 +383,10 @@ export function Convocation() {
           <span className="film-date">Konvokesyen SPeQS · 2026</span>
           <h2>Raikan kejayaan anda bersama USIM</h2>
           <p className="lead">
-            Dari kelas dalam talian ke pentas konvokesyen. Saksikan detik
-            peserta pelbagai generasi menerima sijil penyertaan bersama keluarga
-            dan warga FPQS.
+            Tonton sorotan satu minit daripada sidang pagi dan petang di FPQS,
+            USIM pada {date}.
           </p>
+          <CeremonyHighlights />
           <a className="doc" href={sitePath('konvokesyen/')}>
             Rakaman penuh dan galeri <ArrowRight size={18} />
           </a>
@@ -320,6 +419,7 @@ const themeCounts: Record<PhotoTheme, number> = {
 };
 
 function Gallery() {
+  const limited = useLowData();
   const [activeTheme, setActiveTheme] = useState<
     'tambahan' | 'semua' | PhotoTheme
   >('tambahan');
@@ -368,27 +468,38 @@ function Gallery() {
           </button>
         ))}
       </div>
-      <div className="frames">
-        {visiblePhotos.map((photo, i) => (
-          <button
-            key={photo.id}
-            type="button"
-            className={i === 0 ? 'is-lead' : undefined}
-            onClick={() => setIndex(i)}
-            aria-label={'Besarkan foto · ' + photo.caption}
-          >
-            <img
-              loading="lazy"
-              decoding="async"
-              alt={photo.caption}
-              src={still(photo.id, i !== 0)}
-              width={photo.originalJpeg ? 2048 : i === 0 ? 1600 : 600}
-              height={photo.originalJpeg ? 1365 : i === 0 ? 1067 : 400}
-            />
-            <Maximize2 size={18} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
+      {limited ? (
+        <button
+          className="doc gallery-open"
+          aria-haspopup="dialog"
+          onClick={() => setIndex(0)}
+        >
+          <Maximize2 size={18} /> Lihat {visiblePhotos.length} foto satu demi
+          satu
+        </button>
+      ) : (
+        <div className="frames">
+          {visiblePhotos.map((photo, i) => (
+            <button
+              key={photo.id}
+              type="button"
+              className={i === 0 ? 'is-lead' : undefined}
+              onClick={() => setIndex(i)}
+              aria-label={'Besarkan foto · ' + photo.caption}
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                alt={photo.caption}
+                src={still(photo.id, i !== 0)}
+                width={photo.originalJpeg ? 2048 : i === 0 ? 1600 : 600}
+                height={photo.originalJpeg ? 1365 : i === 0 ? 1067 : 400}
+              />
+              <Maximize2 size={18} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
       <FacultyHighlights />
       {index !== null && (
         <PhotoViewer
@@ -403,6 +514,7 @@ function Gallery() {
 }
 
 export function ConvocationArchive() {
+  const limited = useLowData();
   const [theme, setTheme] = useState(loadTheme);
   const [selection, setSelection] = useState(() =>
     readRecording(location.hash),
@@ -490,7 +602,7 @@ export function ConvocationArchive() {
                   recording={recording}
                   at={chapter?.at}
                   poster={chapter?.still ?? recording.poster}
-                  start={play > 0 && !recording.youtube}
+                  start={!limited && play > 0 && !recording.youtube}
                 />
               </div>
               <div className="playlist">
@@ -501,7 +613,7 @@ export function ConvocationArchive() {
                     aria-pressed={recording === item}
                     onClick={() => select(item.key)}
                   >
-                    {recording === item && !chapter ? (
+                    {limited || (recording === item && !chapter) ? (
                       <span className="active-recording" aria-hidden="true">
                         <Play size={20} fill="currentColor" />
                       </span>
@@ -548,7 +660,9 @@ export function ConvocationArchive() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img src={still(c.still, true)} alt="" loading="lazy" />
+                      {!limited && (
+                        <img src={still(c.still, true)} alt="" loading="lazy" />
+                      )}
                       <span>
                         <strong>{c.title}</strong>
                         <small>{c.description}</small>
