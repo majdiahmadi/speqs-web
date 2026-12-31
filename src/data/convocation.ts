@@ -331,7 +331,8 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
   },
   {
     id: 'fpqs-46',
-    caption: 'Peserta bertudung kuning memegang replika cek bersama wakil fakulti',
+    caption:
+      'Peserta bertudung kuning memegang replika cek bersama wakil fakulti',
     theme: 'pentas',
     originalJpeg: true,
   },
@@ -402,7 +403,7 @@ export function getConvocationPhotos(
 
 // Disjoint homepage sets: 6 intro + 12 ceremony story + 11 testimonial = 29 unique photos.
 export const INTRO_GALLERY_IDS = [
-  'fpqs-41',
+  'fpqs-48',
   'fpqs-07',
   'fpqs-30',
   'fpqs-26',
@@ -418,7 +419,7 @@ export interface CeremonyStoryChapter {
 export const CEREMONY_STORY_CHAPTERS: readonly CeremonyStoryChapter[] = [
   {
     id: 'generasi',
-    photoIds: ['fpqs-48', 'fpqs-14', 'fpqs-24'],
+    photoIds: ['fpqs-41', 'fpqs-24', 'fpqs-14'],
   },
   {
     id: 'keluarga',

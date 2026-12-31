@@ -267,7 +267,7 @@ function FacultyHighlights() {
 
 const storyText: Record<PhotoTheme, string> = {
   generasi:
-    'Baru mula mendalami al-Quran atau mahu kembali belajar selepas bersara? SPeQS terbuka kepada semua peringkat umur.',
+    'Selama 16 minggu, peserta mengikuti kuliah dari rumah masing-masing. Di dewan USIM, peserta pelbagai usia duduk sebaris untuk menerima sijil. Anda juga boleh mula belajar pada bila-bila usia.',
   keluarga:
     'Antara kerja dan menjaga keluarga, hujung minggu pun boleh jadi sibuk. Rakaman memberi ruang untuk menyambung pelajaran apabila ada masa.',
   rohani:
