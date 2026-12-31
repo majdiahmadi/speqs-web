@@ -140,6 +140,7 @@ export interface ConvocationPhoto {
   readonly id: string;
   readonly caption: string;
   readonly theme: PhotoTheme;
+  readonly originalJpeg?: boolean;
 }
 
 export const PHOTO_THEME_LABELS: Record<PhotoTheme, string> = {
@@ -152,13 +153,13 @@ export const PHOTO_THEME_LABELS: Record<PhotoTheme, string> = {
 export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
   {
     id: 'fpqs-14',
-    caption: 'Peserta bertongkat menerima sijil di pentas',
+    caption: 'Peserta bertongkat tersenyum di atas pentas',
     theme: 'generasi',
   },
   {
     id: 'fpqs-48',
-    caption: 'Dua peserta membuat isyarat hati sambil duduk bersebelahan',
-    theme: 'keluarga',
+    caption: 'Dua peserta membentuk tanda hati dengan jari',
+    theme: 'generasi',
   },
   {
     id: 'fpqs-07',
@@ -168,7 +169,7 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
   },
   {
     id: 'fpqs-15',
-    caption: 'Seorang peserta melambungkan topi di atas pentas',
+    caption: 'Seorang peserta mengangkat tangan sambil mendongak di pentas',
     theme: 'generasi',
   },
   {
@@ -225,7 +226,7 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
   },
   {
     id: 'fpqs-24',
-    caption: 'Beberapa peserta tersenyum ke arah kamera dari tempat duduk',
+    caption: 'Dua peserta tersenyum sambil menunjukkan tanda damai',
     theme: 'generasi',
   },
   {
@@ -302,9 +303,21 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
     theme: 'generasi',
   },
   {
+    id: 'fpqs-35',
+    caption: 'Peserta bertudung ungu mengatupkan tangan ketika bacaan doa',
+    theme: 'rohani',
+    originalJpeg: true,
+  },
+  {
     id: 'fpqs-39',
     caption: 'Barisan peserta wanita tersenyum ke arah kamera',
     theme: 'generasi',
+  },
+  {
+    id: 'fpqs-17',
+    caption: 'Peserta berjubah biru berbaris di sisi dewan',
+    theme: 'generasi',
+    originalJpeg: true,
   },
   {
     id: 'fpqs-12',
@@ -315,6 +328,12 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
     id: 'fpqs-16',
     caption: 'Peserta berjubah biru berbaris memasuki dewan',
     theme: 'generasi',
+  },
+  {
+    id: 'fpqs-46',
+    caption: 'Peserta bertudung kuning memegang replika cek bersama wakil fakulti',
+    theme: 'pentas',
+    originalJpeg: true,
   },
   {
     id: 'fpqs-28',
@@ -345,6 +364,12 @@ export const CONVOCATION_PHOTOS: readonly ConvocationPhoto[] = [
     id: 'fpqs-31',
     caption: 'Wakil fakulti di pentas semasa acara penyampaian',
     theme: 'pentas',
+  },
+  {
+    id: 'fpqs-47',
+    caption: 'Peserta berjubah biru dan bertali leher merah berucap di rostrum',
+    theme: 'pentas',
+    originalJpeg: true,
   },
   {
     id: 'fpqs-42',
@@ -397,25 +422,25 @@ export const CEREMONY_STORY_CHAPTERS: readonly CeremonyStoryChapter[] = [
   {
     id: 'generasi',
     tabLabel: 'Pelbagai generasi',
-    heading: 'Tiada istilah lewat untuk menuntut ilmu',
+    heading: 'Belajar pada setiap usia',
     summary:
-      'Peserta pelbagai usia berkumpul di dewan. Di pentas, seorang peserta melambungkan topi selepas menerima sijil.',
-    photoIds: ['fpqs-14', 'fpqs-15', 'fpqs-24'],
+      'Selama 16 minggu, peserta SPeQS mengikuti kuliah dalam talian. Pada hari konvokesyen, peserta muda dan warga emas duduk sebaris di dewan USIM, masing-masing berjubah biru.',
+    photoIds: ['fpqs-48', 'fpqs-14', 'fpqs-24'],
   },
   {
     id: 'keluarga',
     tabLabel: 'Bersama tetamu',
-    heading: 'Kenangan bersama tetamu',
+    heading: 'Di hadapan lensa',
     summary:
-      'Di hadapan latar ungu konvokesyen, peserta bergambar dengan tetamu. Ada yang membawa jambangan bunga, ada yang membentuk isyarat hati.',
-    photoIds: ['fpqs-48', 'fpqs-09', 'fpqs-21'],
+      'Ada yang membawa jambangan bunga. Ada yang berpelukan. Di hadapan latar ungu, peserta dan tetamu bergilir-gilir merakam kenangan bersama.',
+    photoIds: ['fpqs-09', 'fpqs-21', 'fpqs-19'],
   },
   {
     id: 'rohani',
     tabLabel: 'Syukur & ukhuwah',
     heading: 'Doa dan persahabatan',
     summary:
-      'Sebelum perarakan, tetamu membantu mengemaskan jubah peserta. Di dalam dewan, para hadirin menadah tangan ketika bacaan doa.',
+      'Seorang tetamu membantu mengemaskan jubah peserta. Di dalam dewan, para hadirin menadah tangan ketika bacaan doa.',
     photoIds: ['fpqs-36', 'fpqs-37', 'fpqs-02'],
   },
   {
@@ -423,7 +448,7 @@ export const CEREMONY_STORY_CHAPTERS: readonly CeremonyStoryChapter[] = [
     tabLabel: 'Pentas & majlis',
     heading: 'Di pentas konvokesyen',
     summary:
-      'Wakil peserta berucap di rostrum dan wakil fakulti menyampaikan hadiah. Peserta dan tetamu turut berkumpul untuk potret bersama.',
+      'Seorang peserta berucap di rostrum. Selepas acara di pentas, peserta dan tetamu memenuhi ruang dewan untuk bergambar bersama.',
     photoIds: ['fpqs-32', 'fpqs-33', 'fpqs-38'],
   },
 ];
@@ -436,18 +461,30 @@ export const TESTIMONIAL_MEMORY_IDS = [
   'fpqs-03',
   'fpqs-06',
   'fpqs-08',
-  'fpqs-19',
+  'fpqs-15',
   'fpqs-18',
   'fpqs-29',
   'fpqs-40',
 ] as const;
+
+const homepageIds = new Set<string>([
+  ...INTRO_GALLERY_IDS,
+  ...CEREMONY_STORY_CHAPTERS.flatMap((chapter) => chapter.photoIds),
+  ...TESTIMONIAL_MEMORY_IDS,
+]);
+
+export const ARCHIVE_ONLY_PHOTOS = CONVOCATION_PHOTOS.filter(
+  (photo) => !homepageIds.has(photo.id),
+);
 
 export const photos = CONVOCATION_PHOTOS.map(
   (photo) => [photo.id, photo.caption] as const,
 );
 
 export const still = (name: string, small = false) =>
-  sitePath('konvo/') + name + (small ? '-sm' : '') + '.webp';
+  sitePath('konvo/') +
+  name +
+  (photoById.get(name)?.originalJpeg ? '.jpg' : small ? '-sm.webp' : '.webp');
 
 export function formatTime(total: number) {
   const pad = (n: number) => String(n).padStart(2, '0');

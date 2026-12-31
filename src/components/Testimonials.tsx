@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PROGRAM_INFO, TESTIMONIALS as quotes } from '../data/speqsData';
 import {
-  CONVOCATION_PHOTOS,
+  ARCHIVE_ONLY_PHOTOS,
   TESTIMONIAL_MEMORY_IDS,
   getConvocationPhotos,
   still,
@@ -62,7 +62,7 @@ function CeremonyMemories() {
       </div>
       <small className="memory-credit">
         <a href={sitePath('konvokesyen/#galeri')}>
-          Arkib {CONVOCATION_PHOTOS.length} foto
+          Lihat {ARCHIVE_ONLY_PHOTOS.length} lagi foto
         </a>{' '}
         ·{' '}
         <a

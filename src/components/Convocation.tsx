@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ARCHIVE_ONLY_PHOTOS,
   CEREMONY_STORY_CHAPTERS,
   CONVOCATION_PHOTOS,
   PHOTO_THEME_LABELS,
@@ -220,8 +221,8 @@ function CeremonyUniqueness() {
           <h3>Satu pentas, pelbagai generasi</h3>
         </div>
         <p>
-          Lihat suasana di dewan, dari persiapan peserta sebelum perarakan
-          hingga sesi bergambar selepas penyampaian sijil.
+          Daripada detik mengemaskan jubah hingga sesi bergambar, lihat cara
+          peserta pelbagai usia meraikan hari konvokesyen mereka.
         </p>
       </div>
 
@@ -265,10 +266,9 @@ function CeremonyUniqueness() {
         </button>
 
         <div className="story-aside">
-          <div className="story-essay">
+          <div className="story-essay" aria-live="polite">
             <h4>{activeChapter.heading}</h4>
             <p>{activeChapter.summary}</p>
-            <small>Pilih foto untuk melihat paparan penuh.</small>
           </div>
 
           <div className="story-pair">
@@ -302,7 +302,7 @@ function CeremonyUniqueness() {
 
       <div className="story-archive-link">
         <a className="doc" href={sitePath('konvokesyen/#galeri')}>
-          Lihat kesemua {CONVOCATION_PHOTOS.length} foto di arkib konvokesyen{' '}
+          Lihat {ARCHIVE_ONLY_PHOTOS.length} lagi foto di arkib{' '}
           <ArrowRight size={17} />
         </a>
       </div>
@@ -363,12 +363,16 @@ const themeCounts: Record<PhotoTheme, number> = {
 };
 
 function Gallery() {
-  const [activeTheme, setActiveTheme] = useState<'semua' | PhotoTheme>('semua');
+  const [activeTheme, setActiveTheme] = useState<
+    'tambahan' | 'semua' | PhotoTheme
+  >('tambahan');
   const [index, setIndex] = useState<number | null>(null);
   const visiblePhotos =
-    activeTheme === 'semua'
-      ? CONVOCATION_PHOTOS
-      : CONVOCATION_PHOTOS.filter((photo) => photo.theme === activeTheme);
+    activeTheme === 'tambahan'
+      ? ARCHIVE_ONLY_PHOTOS
+      : activeTheme === 'semua'
+        ? CONVOCATION_PHOTOS
+        : CONVOCATION_PHOTOS.filter((photo) => photo.theme === activeTheme);
   const visibleAlbum = visiblePhotos.map(
     (photo) => [still(photo.id), photo.caption] as const,
   );
@@ -377,6 +381,10 @@ function Gallery() {
     <section className="block-section wrap gallery">
       <span className="film-date">{date}</span>
       <h2>Galeri konvokesyen</h2>
+      <p className="gallery-intro">
+        {ARCHIVE_ONLY_PHOTOS.length} foto tambahan melengkapkan kisah di halaman
+        utama. Pilih “Semua” untuk melihat keseluruhan album.
+      </p>
       <div
         className="switches gallery-filters"
         role="group"
@@ -384,11 +392,15 @@ function Gallery() {
       >
         <button
           type="button"
+          aria-pressed={activeTheme === 'tambahan'}
+          onClick={() => setActiveTheme('tambahan')}
+        >
+          Foto tambahan ({ARCHIVE_ONLY_PHOTOS.length})
+        </button>
+        <button
+          type="button"
           aria-pressed={activeTheme === 'semua'}
-          onClick={() => {
-            setActiveTheme('semua');
-            setIndex(null);
-          }}
+          onClick={() => setActiveTheme('semua')}
         >
           Semua ({CONVOCATION_PHOTOS.length})
         </button>
@@ -397,10 +409,7 @@ function Gallery() {
             key={theme}
             type="button"
             aria-pressed={activeTheme === theme}
-            onClick={() => {
-              setActiveTheme(theme);
-              setIndex(null);
-            }}
+            onClick={() => setActiveTheme(theme)}
           >
             {PHOTO_THEME_LABELS[theme]} ({themeCounts[theme]})
           </button>
@@ -420,8 +429,8 @@ function Gallery() {
               decoding="async"
               alt={photo.caption}
               src={still(photo.id, i !== 0)}
-              width={i === 0 ? 1600 : 600}
-              height={i === 0 ? 1067 : 400}
+              width={photo.originalJpeg ? 2048 : i === 0 ? 1600 : 600}
+              height={photo.originalJpeg ? 1365 : i === 0 ? 1067 : 400}
             />
             <Maximize2 size={18} aria-hidden="true" />
           </button>
@@ -544,12 +553,18 @@ export function ConvocationArchive() {
                     aria-pressed={recording === item}
                     onClick={() => select(item.key)}
                   >
-                    <img
-                      src={still(item.poster, true)}
-                      width="320"
-                      height="180"
-                      alt=""
-                    />
+                    {recording === item && !chapter ? (
+                      <span className="active-recording" aria-hidden="true">
+                        <Play size={20} fill="currentColor" />
+                      </span>
+                    ) : (
+                      <img
+                        src={still(item.poster, true)}
+                        width="320"
+                        height="180"
+                        alt=""
+                      />
+                    )}
                     <span>
                       {item.label}
                       <small>
@@ -561,10 +576,11 @@ export function ConvocationArchive() {
                             : 'Dua sidang'}
                       </small>
                     </span>
-                    <Play
-                      size={16}
-                      fill={recording === item ? 'currentColor' : 'none'}
-                    />
+                    {recording === item ? (
+                      <span className="sr-only">Rakaman dipilih</span>
+                    ) : (
+                      <Play size={16} />
+                    )}
                   </button>
                 ))}
                 <a href="#galeri" className="doc">

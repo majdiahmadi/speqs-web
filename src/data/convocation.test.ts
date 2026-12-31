@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ARCHIVE_ONLY_PHOTOS,
   CEREMONY_STORY_CHAPTERS,
   CONVOCATION_PHOTOS,
   INTRO_GALLERY_IDS,
@@ -46,10 +47,10 @@ describe('convocation archive', () => {
       '2:19:30',
     ]);
   });
-  it('stores 41 unique convocation photos with valid IDs, themes, and captions', () => {
-    expect(CONVOCATION_PHOTOS).toHaveLength(41);
+  it('stores 45 unique convocation photos with valid IDs, themes, and captions', () => {
+    expect(CONVOCATION_PHOTOS).toHaveLength(45);
     const ids = CONVOCATION_PHOTOS.map((photo) => photo.id);
-    expect(new Set(ids).size).toBe(41);
+    expect(new Set(ids).size).toBe(45);
     for (const photo of CONVOCATION_PHOTOS) {
       expect(photo.id).toMatch(/^fpqs-(0[1-9]|[1-4]\d)$/);
       expect(photo.caption.trim().length).toBeGreaterThan(10);
@@ -69,6 +70,10 @@ describe('convocation archive', () => {
     expect(storyIds).toHaveLength(12);
     expect(TESTIMONIAL_MEMORY_IDS).toHaveLength(11);
     expect(new Set(allHomepageIds).size).toBe(29);
+    expect(ARCHIVE_ONLY_PHOTOS).toHaveLength(16);
+    expect(
+      ARCHIVE_ONLY_PHOTOS.every((p) => !allHomepageIds.includes(p.id)),
+    ).toBe(true);
     expect(() => getConvocationPhotos(allHomepageIds)).not.toThrow();
     expect(() => getConvocationPhotos(['fpqs-99'])).toThrow();
   });
@@ -80,6 +85,11 @@ describe('convocation archive', () => {
     expect(posterIds).toEqual(['fpqs-20', 'fpqs-27', 'fpqs-43']);
     expect(new Set(posterIds).size).toBe(3);
     for (const id of posterIds) expect(galleryIds.has(id)).toBe(false);
+
+    for (let i = 1; i <= 48; i++) {
+      const id = 'fpqs-' + String(i).padStart(2, '0');
+      expect(galleryIds.has(id) || posterIds.includes(id)).toBe(true);
+    }
 
     const copy = [
       ...CONVOCATION_PHOTOS.map((p) => p.caption),
