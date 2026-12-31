@@ -15,6 +15,40 @@ npm run dev
 
 Run `npm test` for the unit tests and `npm run build` for type checking and a production build. Vite builds both HTML entry points into `dist/`.
 
+## Release checks
+
+After a build, run the browser tests against the generated site. Playwright starts and closes a temporary preview. Browser tests block external requests and use simulated devices. The separate link check requests public resources without opening WhatsApp or sharing enquiry content.
+
+```sh
+npx playwright install chromium --only-shell
+npm run test:browser
+npm run check:links
+```
+
+The Pages workflow checks pull requests and releases. Only runs on `main` can publish. A missing public page (HTTP 404 or 410) fails the link check. Timeouts, restricted sites and unexpected redirects produce warnings for manual verification. A successful HTTP response does not verify the document contents or access permissions.
+
+The build checks the published file list, common credential patterns and SHA-256 hashes of the five approved feedback images. Review replacement images for names, phone numbers, avatars, signatures and metadata before updating the hashes in `scripts/check-build.mjs`. These checks supplement human review. Keep originals outside the repository.
+
+## Backup and recovery
+
+Run `npm run backup` after committing a release. A verified Git bundle in `~/SPeQS-backups` includes the current branch history, tracked media and code. Supply a directory with `npm run backup -- /path/to/backup` to use a separate drive. Keep a copy outside the working computer. Uncommitted files, repository settings, GitHub secrets and files outside Git are excluded.
+
+Restore into a new folder using the branch shown by `git bundle list-heads`. For a release on main, use the following commands.
+
+```sh
+git bundle list-heads /path/to/release.bundle
+git clone --branch main /path/to/release.bundle speqs-restored
+cd speqs-restored
+git fsck --full
+npm ci
+npm test
+npm run build -- --base=/speqs-web/
+npx playwright install chromium --only-shell
+npm run test:browser
+```
+
+Compare the restored commit with the intended release before publishing. For an existing remote, revert a faulty commit on a review branch and run the same checks. Preserve later changes. If recreating the repository, reconnect the remote and verify Pages, HTTPS, Actions permissions, dependency updates and secret protection before the next publication.
+
 ## Publishing
 
 Push to `main` to run the [GitHub Pages workflow](https://github.com/majdiahmadi/speqs-web/actions/workflows/pages.yml). It tests the project and deploys the build under the repository name. GitHub Pages is configured to use GitHub Actions.
