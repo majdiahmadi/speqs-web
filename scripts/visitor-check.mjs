@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { PACKAGES } from '../src/data/speqsData.ts';
 
-async function audit(page) {
+export async function audit(page) {
   if (!(await page.evaluate(() => !!window.axe)))
     await page.evaluate(
       readFileSync('node_modules/axe-core/axe.min.js', 'utf8'),

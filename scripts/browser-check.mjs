@@ -1,8 +1,9 @@
+import { checkMotion } from './motion-check.mjs';
 import { checkDiscovery } from './discovery-check.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { checkVisitors } from './visitor-check.mjs';
+import { checkVisitors, audit } from './visitor-check.mjs';
 import { preview } from 'vite';
 import { LECTURERS } from '../src/data/speqsData.ts';
 
@@ -274,6 +275,7 @@ try {
   await checkWidth(desktop);
   await checkVisitors(open, url, checkWidth);
   await checkDiscovery(open, url, checkWidth);
+  await checkMotion(open, checkWidth, audit);
   assert.deepEqual(errors, []);
   console.log(
     'Passed desktop layout, PDF, archive, photo recovery and internal links.',
