@@ -1,3 +1,4 @@
+import { PlanCard } from './GuideFiles';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Download, Printer } from 'lucide-react';
@@ -60,6 +61,12 @@ export function PlanExport(props: StudyPlan & { paymentMode: PaymentMode }) {
           <Printer size={17} />
           Cetak pelan
         </button>
+        <PlanCard
+          plan={{
+            packageIds: props.packageIds,
+            recordedIds: props.recordedIds,
+          }}
+        />
       </div>
       {state === 'error' && (
         <p role="alert">

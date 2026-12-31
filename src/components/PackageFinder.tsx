@@ -1,3 +1,4 @@
+import { PlanCard } from './GuideFiles';
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, X, Check } from 'lucide-react';
 import { calculateFeeSummary } from '../utils/enrollment';
@@ -271,6 +272,7 @@ export function PackageFinder({
                   “Semak pilihan” untuk mendapatkan pelan PDF atau bertanya
                   melalui WhatsApp.
                 </p>
+                <PlanCard plan={ready.plan} />
                 <button className="doc" onClick={reset}>
                   Mula semula
                 </button>

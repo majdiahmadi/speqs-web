@@ -13,6 +13,7 @@ import {
   type SpeqsPackage,
 } from '../data/speqsData';
 import { subjectMatchesQuery } from '../utils/enrollment';
+import { ShareLink } from './ShareLink';
 import { SheetGrip } from './MobileSheet';
 
 interface SubjectDialogProps {
@@ -137,6 +138,12 @@ export function SubjectDialog({
             Rakaman kuliah disediakan · Tanpa peperiksaan.
           </p>
 
+          <ShareLink
+            key={subject.id}
+            fragment={'sinopsis-' + subject.id}
+            title={subject.title + ' · ' + pkg.label}
+            label="Kongsi subjek"
+          />
           <a
             className="doc"
             href={PROGRAM_INFO.officialLinks.syllabusDoc}

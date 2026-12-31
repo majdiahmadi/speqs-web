@@ -57,7 +57,12 @@ export default function App() {
     if (location.hash === '#sijil')
       history.replaceState(history.state, '', '#testimoni');
     const hash = location.hash;
-    if (!hash || hash.startsWith('#subjek-') || window.scrollY > 0) return;
+    if (
+      !hash ||
+      /^#(subjek-|sinopsis-|pakej-[A-F]$)/.test(hash) ||
+      window.scrollY > 0
+    )
+      return;
     let cancelled = false;
     document.fonts.ready.then(() => {
       if (!cancelled && location.hash === hash && !window.scrollY) {

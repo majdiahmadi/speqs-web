@@ -35,6 +35,7 @@ const approved = new Set([
   'bricolage.woff2',
   'figtree.woff2',
   'images/logo-usim.png',
+  'images/speqs-share.jpg',
   'images/anyaman.svg',
   'images/pengajian.webp',
   'images/pensyarah.webp',
@@ -52,6 +53,15 @@ const credential =
 // Check the artifact that Pages will serve, including the project subpath build.
 for (const page of ['index.html', 'konvokesyen/index.html']) {
   const html = readFileSync('dist/' + page, 'utf8');
+  const publicSite = 'https://majdiahmadi.github.io/speqs-web/';
+  const canonical = publicSite + page.replace('index.html', '');
+  assert(html.includes('rel="canonical" href="' + canonical + '"'));
+  assert(html.includes('property="og:url" content="' + canonical + '"'));
+  assert(
+    html.includes(
+      'property="og:image" content="' + publicSite + 'images/speqs-share.jpg"',
+    ),
+  );
   const csp = html.match(
     /<head>\s*<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i,
   );

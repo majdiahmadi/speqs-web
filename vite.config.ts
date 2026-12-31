@@ -16,6 +16,7 @@ function publicFiles() {
     'bricolage.woff2',
     'figtree.woff2',
     'images/logo-usim.png',
+    'images/speqs-share.jpg',
     'images/anyaman.svg',
     'images/pengajian.webp',
     'images/pensyarah.webp',

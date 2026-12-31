@@ -29,6 +29,8 @@ import { archiveId } from '../utils/timetable';
 import { TimetableArchive } from './TimetableArchive';
 import { PackageFinder } from './PackageFinder';
 import { Compare, Timetable } from './StudyTools';
+import { ShareLink } from './ShareLink';
+import { GuideFiles } from './GuideFiles';
 import { SubjectDialog } from './SubjectDialog';
 import type { StudyPlan } from '../utils/planner';
 const views = [
@@ -68,11 +70,14 @@ export function CurriculumSection({
   const [day, setDay] = useState<'semua' | ScheduleDay>('semua');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<PackageId[]>([]);
-  const [destination, setDestination] = useState<{ id: string } | null>(null);
-  const [activeSubject, setActiveSubject] = useState<{
-    pkgId: PackageId;
-    index: number;
+  type SubjectPosition = { pkgId: PackageId; index: number };
+  const [destination, setDestination] = useState<{
+    id: string;
+    subject?: SubjectPosition;
   } | null>(null);
+  const [activeSubject, setActiveSubject] = useState<SubjectPosition | null>(
+    null,
+  );
   useEffect(() => {
     function navigate() {
       setActiveSubject(null);
@@ -89,11 +94,25 @@ export function CurriculumSection({
         setDestination({ id: archiveId });
         return;
       }
-      const course = PACKAGES.find((p) =>
-        p.subjects.some((s) => location.hash === '#subjek-' + s.id),
+      const hash = location.hash;
+      const course = PACKAGES.find(
+        (p) =>
+          hash === '#pakej-' + p.id ||
+          p.subjects.some(
+            (s) => hash === '#subjek-' + s.id || hash === '#sinopsis-' + s.id,
+          ),
       );
-      setDestination(course ? { id: location.hash.slice(1) } : null);
-      if (!course) return;
+      if (!course) {
+        setDestination(null);
+        return;
+      }
+      const index = course.subjects.findIndex(
+        (s) => hash === '#sinopsis-' + s.id,
+      );
+      setDestination({
+        id: hash.slice(1).replace(/^sinopsis-/, 'subjek-'),
+        subject: index < 0 ? undefined : { pkgId: course.id, index },
+      });
       setView('pakej-topik');
       setDay('semua');
       setQuery('');
@@ -106,11 +125,14 @@ export function CurriculumSection({
   useEffect(() => {
     if (!destination) return;
     const heading = document.getElementById(destination.id);
-    heading?.focus({ preventScroll: true });
+    const button =
+      heading?.querySelector<HTMLButtonElement>('button.subject-btn');
+    (button ?? heading)?.focus({ preventScroll: true });
     heading?.scrollIntoView({
       block: 'start',
-      behavior: destination.id === archiveId ? 'instant' : 'auto',
+      behavior: 'instant',
     });
+    if (destination.subject) setActiveSubject(destination.subject);
   }, [destination]);
   const results = filterPackagesByQueryAndDay(PACKAGES, day, query);
   function search(next: string) {
@@ -254,6 +276,8 @@ export function CurriculumSection({
               return (
                 <article
                   key={p.id}
+                  tabIndex={-1}
+                  id={'pakej-' + p.id}
                   className={'course' + (chosen ? ' selected' : '')}
                 >
                   <div className="course-head">
@@ -344,12 +368,18 @@ export function CurriculumSection({
                         )}
                       </div>
                     ))}
+                    <ShareLink
+                      fragment={'pakej-' + p.id}
+                      title={p.label}
+                      label={'Kongsi ' + p.label}
+                    />
                   </div>
                 </article>
               );
             })}
           </>
         )}
+        <GuideFiles />
       </div>
       {activeSubject &&
         (() => {

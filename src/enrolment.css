@@ -76,3 +76,45 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+.subjects .share-link {
+  grid-column: 1/-1;
+}
+.share-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.share-link .doc,
+.guide-files .doc {
+  min-height: 44px;
+  margin: 0;
+}
+.share-link input {
+  width: 100%;
+  background: var(--paper);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.guide-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 12px;
+}
+.guide-files small {
+  flex-basis: 100%;
+}
+.guide-files button:disabled {
+  cursor: wait;
+}
+.share-link > small {
+  max-width: 100%;
+}
+.subject-dialog-body .share-link {
+  margin-top: 12px;
+}
+.course {
+  scroll-margin-top: 16px;
+}

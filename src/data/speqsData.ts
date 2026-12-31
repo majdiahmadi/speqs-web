@@ -66,6 +66,8 @@ export const PROGRAM_INFO = {
   shortName: 'SPeQS',
   fullTitle: 'Pensijilan Pengajian Al-Quran & Sunnah (SPeQS)',
   inquiryIntake: 'April 2027',
+  // Only the package/subject list was reviewed against the supplied syllabus.
+  syllabusReviewed: '2026-12-31',
   // Publish "open" only after confirmation from the programme organiser.
   intakeStatus: 'enquiries' as 'enquiries' | 'open' | 'closed',
   organizer: 'Fakulti Pengajian Quran dan Sunnah (FPQS)',
