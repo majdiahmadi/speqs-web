@@ -15,11 +15,15 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CEREMONY_STORY_CHAPTERS,
+  CONVOCATION_PHOTOS,
+  PHOTO_THEME_LABELS,
   formatTime,
-  photos,
+  getConvocationPhotos,
   still,
   readRecording,
   recordings,
+  type PhotoTheme,
   type Recording,
 } from '../data/convocation';
 import { loadTheme, saveTheme } from '../utils/storage';
@@ -186,6 +190,135 @@ function FacultyHighlights() {
   );
 }
 
+const storyPhotos = CEREMONY_STORY_CHAPTERS.flatMap((chapter) =>
+  getConvocationPhotos(chapter.photoIds),
+);
+const storyAlbum = storyPhotos.map(
+  (photo) => [still(photo.id), photo.caption] as const,
+);
+const storyIndexById = new Map(storyPhotos.map((photo, i) => [photo.id, i]));
+
+function CeremonyUniqueness() {
+  const [activeId, setActiveId] = useState<PhotoTheme>(
+    CEREMONY_STORY_CHAPTERS[0].id,
+  );
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const activeChapter =
+    CEREMONY_STORY_CHAPTERS.find((chapter) => chapter.id === activeId) ??
+    CEREMONY_STORY_CHAPTERS[0];
+  const chapterPhotos = getConvocationPhotos(activeChapter.photoIds);
+  const [lead, ...companions] = chapterPhotos;
+
+  function openPhoto(id: string) {
+    setViewerIndex(storyIndexById.get(id) ?? 0);
+  }
+
+  return (
+    <div className="wrap ceremony-story">
+      <div className="story-intro">
+        <div>
+          <h3>Satu pentas, pelbagai generasi</h3>
+        </div>
+        <p>
+          Lihat suasana di dewan, dari persiapan peserta sebelum perarakan
+          hingga sesi bergambar selepas penyampaian sijil.
+        </p>
+      </div>
+
+      <div
+        className="story-tabs"
+        role="group"
+        aria-label="Tema keunikan konvokesyen"
+      >
+        {CEREMONY_STORY_CHAPTERS.map((chapter) => (
+          <button
+            key={chapter.id}
+            type="button"
+            aria-pressed={chapter.id === activeChapter.id}
+            onClick={() => setActiveId(chapter.id)}
+          >
+            {chapter.tabLabel}
+          </button>
+        ))}
+      </div>
+
+      <div className="story-stage" key={activeChapter.id}>
+        <button
+          type="button"
+          className="story-hero"
+          aria-haspopup="dialog"
+          aria-label={'Besarkan foto · ' + lead.caption}
+          onClick={() => openPhoto(lead.id)}
+        >
+          <img
+            src={still(lead.id)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1600"
+            height="1067"
+          />
+          <span className="story-hero-caption">
+            <span>{lead.caption}</span>
+            <Maximize2 size={16} aria-hidden="true" />
+          </span>
+        </button>
+
+        <div className="story-aside">
+          <div className="story-essay">
+            <h4>{activeChapter.heading}</h4>
+            <p>{activeChapter.summary}</p>
+            <small>Pilih foto untuk melihat paparan penuh.</small>
+          </div>
+
+          <div className="story-pair">
+            {companions.map((photo) => (
+              <figure key={photo.id} className="story-thumb-item">
+                <button
+                  type="button"
+                  className="story-thumb"
+                  aria-haspopup="dialog"
+                  aria-label={'Besarkan foto · ' + photo.caption}
+                  onClick={() => openPhoto(photo.id)}
+                >
+                  <img
+                    src={still(photo.id, true)}
+                    alt={photo.caption}
+                    loading="lazy"
+                    decoding="async"
+                    width="600"
+                    height="400"
+                  />
+                  <Maximize2 size={15} aria-hidden="true" />
+                </button>
+                <figcaption className="story-thumb-caption">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="story-archive-link">
+        <a className="doc" href={sitePath('konvokesyen/#galeri')}>
+          Lihat kesemua {CONVOCATION_PHOTOS.length} foto di arkib konvokesyen{' '}
+          <ArrowRight size={17} />
+        </a>
+      </div>
+
+      {viewerIndex !== null && (
+        <PhotoViewer
+          album={storyAlbum}
+          index={viewerIndex}
+          title="Keunikan Konvokesyen SPeQS 2026"
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Convocation() {
   return (
     <section className="block-section" id="konvokesyen">
@@ -195,7 +328,8 @@ export function Convocation() {
           <h2>Raikan kejayaan anda bersama USIM</h2>
           <p className="lead">
             Dari kelas dalam talian ke pentas konvokesyen. Saksikan detik
-            peserta menerima sijil penyertaan bersama keluarga dan warga FPQS.
+            peserta pelbagai generasi menerima sijil penyertaan bersama keluarga
+            dan warga FPQS.
           </p>
           <a className="doc" href={sitePath('konvokesyen/')}>
             Rakaman penuh dan galeri <ArrowRight size={18} />
@@ -210,44 +344,98 @@ export function Convocation() {
           <FacultyHighlights />
         </div>
       </div>
+      <CeremonyUniqueness />
     </section>
   );
 }
 
-const archivePhotos = photos.map(
-  ([file, caption]) => [still(file), caption] as const,
-);
+const themeOrder: readonly PhotoTheme[] = [
+  'generasi',
+  'keluarga',
+  'rohani',
+  'pentas',
+];
+const themeCounts: Record<PhotoTheme, number> = {
+  generasi: CONVOCATION_PHOTOS.filter((p) => p.theme === 'generasi').length,
+  keluarga: CONVOCATION_PHOTOS.filter((p) => p.theme === 'keluarga').length,
+  rohani: CONVOCATION_PHOTOS.filter((p) => p.theme === 'rohani').length,
+  pentas: CONVOCATION_PHOTOS.filter((p) => p.theme === 'pentas').length,
+};
+
 function Gallery() {
+  const [activeTheme, setActiveTheme] = useState<'semua' | PhotoTheme>('semua');
   const [index, setIndex] = useState<number | null>(null);
+  const visiblePhotos =
+    activeTheme === 'semua'
+      ? CONVOCATION_PHOTOS
+      : CONVOCATION_PHOTOS.filter((photo) => photo.theme === activeTheme);
+  const visibleAlbum = visiblePhotos.map(
+    (photo) => [still(photo.id), photo.caption] as const,
+  );
+
   return (
     <section className="block-section wrap gallery">
       <span className="film-date">{date}</span>
       <h2>Galeri konvokesyen</h2>
-      <div className="frames">
-        {photos.map(([name, alt], i) => (
+      <div
+        className="switches gallery-filters"
+        role="group"
+        aria-label="Tapis foto mengikut tema"
+      >
+        <button
+          type="button"
+          aria-pressed={activeTheme === 'semua'}
+          onClick={() => {
+            setActiveTheme('semua');
+            setIndex(null);
+          }}
+        >
+          Semua ({CONVOCATION_PHOTOS.length})
+        </button>
+        {themeOrder.map((theme) => (
           <button
-            key={name}
+            key={theme}
+            type="button"
+            aria-pressed={activeTheme === theme}
             onClick={() => {
-              setIndex(i);
+              setActiveTheme(theme);
+              setIndex(null);
             }}
-            aria-label={'Besarkan foto · ' + alt}
           >
-            <img
-              loading="lazy"
-              alt={alt}
-              src={still(name)}
-              width="1280"
-              height="720"
-            />
-            <Maximize2 size={18} />
+            {PHOTO_THEME_LABELS[theme]} ({themeCounts[theme]})
           </button>
         ))}
       </div>
-      <p>Petikan rakaman sidang pagi dan petang oleh USIMTV.</p>
+      <div className="frames">
+        {visiblePhotos.map((photo, i) => (
+          <button
+            key={photo.id}
+            type="button"
+            className={i === 0 ? 'is-lead' : undefined}
+            onClick={() => setIndex(i)}
+            aria-label={'Besarkan foto · ' + photo.caption}
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              alt={photo.caption}
+              src={still(photo.id, i !== 0)}
+              width={i === 0 ? 1600 : 600}
+              height={i === 0 ? 1067 : 400}
+            />
+            <Maximize2 size={18} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <p>
+        {CONVOCATION_PHOTOS.length} foto pilihan daripada album Majlis
+        Konvokesyen Pensijilan Program Sepanjang Hayat FPQS USIM 2026 di
+        Facebook.
+      </p>
       <FacultyHighlights />
       {index !== null && (
         <PhotoViewer
-          album={archivePhotos}
+          album={visibleAlbum}
           index={index}
           title="Galeri konvokesyen"
           onClose={() => setIndex(null)}
@@ -267,6 +455,15 @@ export function ConvocationArchive() {
   const { recording, chapter } = selection;
   useEffect(() => saveTheme(theme), [theme]);
   useEffect(() => {
+    const anchor = location.hash;
+    if (anchor === '#galeri' || anchor === '#bab') {
+      document.fonts.ready.then(() => {
+        if (location.hash === anchor && !window.scrollY)
+          document
+            .getElementById(anchor.slice(1))
+            ?.scrollIntoView({ behavior: 'instant' });
+      });
+    }
     function update() {
       if (['#bab', '#galeri', '#kandungan-utama'].includes(location.hash))
         return;

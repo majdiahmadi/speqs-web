@@ -1,16 +1,17 @@
-import { sitePath } from '../utils/sitePath';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Images } from 'lucide-react';
+import {
+  INTRO_GALLERY_IDS,
+  getConvocationPhotos,
+  still,
+} from '../data/convocation';
+import { PROGRAM_INFO } from '../data/speqsData';
 
 type Album = readonly (readonly [string, string])[];
-const campus: Album = [
-  [sitePath('images/kenangan.webp'), 'Peserta bergambar pada hari konvokesyen'],
-  [sitePath('images/perarakan.webp'), 'Barisan peserta menuju ke dewan'],
-  [sitePath('images/hadirin.webp'), 'Hadirin mengikuti majlis di dewan'],
-  [sitePath('images/bicara.webp'), 'Sesi bicara di pentas konvokesyen'],
-  [sitePath('images/sijil.webp'), 'Penyampaian sijil kepada peserta'],
-  [sitePath('images/bersama.webp'), 'Gambar kenangan di dewan konvokesyen'],
-];
+const introPhotos = getConvocationPhotos(INTRO_GALLERY_IDS);
+const introAlbum: Album = introPhotos.map(
+  (photo) => [still(photo.id), photo.caption] as const,
+);
 
 export function PhotoViewer({
   title,
@@ -100,37 +101,58 @@ export function PhotoViewer({
   );
 }
 export function ProgrammePhotos() {
-  const [open, setOpen] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
     <figure className="programme-photos">
-      <button aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <img
-          src={campus[0][0]}
-          alt={campus[0][1]}
-          loading="lazy"
-          width="600"
-          height="338"
-        />
-        <span>
-          <Images size={19} /> Galeri SPeQS
-        </span>
-      </button>
+      <div className="programme-mosaic">
+        {introPhotos.slice(0, 3).map((photo, i) => (
+          <button
+            key={photo.id}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={
+              i === 0
+                ? 'Lihat ' +
+                  introPhotos.length +
+                  ' foto · Pelbagai usia · ' +
+                  photo.caption
+                : 'Lihat foto · ' + photo.caption
+            }
+            onClick={() => setOpenIndex(i)}
+          >
+            <img
+              src={still(photo.id, i !== 0)}
+              alt={photo.caption}
+              loading="lazy"
+              decoding="async"
+              width={i === 0 ? 1600 : 600}
+              height={i === 0 ? 1067 : 400}
+            />
+            {i === 0 && (
+              <span>
+                <Images size={17} aria-hidden="true" /> {introPhotos.length}{' '}
+                foto · Pelbagai usia
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
       <figcaption>
-        Foto ·{' '}
+        Foto konvokesyen ·{' '}
         <a
-          href="https://sites.google.com/view/speqs/"
+          href={PROGRAM_INFO.officialLinks.convocationFacebook}
           target="_blank"
           rel="noreferrer"
         >
-          Pusat Komunikasi Strategik USIM
+          Facebook FPQS USIM
         </a>
       </figcaption>
-      {open && (
+      {openIndex !== null && (
         <PhotoViewer
-          album={campus}
+          album={introAlbum}
           title="Galeri SPeQS"
-          index={0}
-          onClose={() => setOpen(false)}
+          index={openIndex}
+          onClose={() => setOpenIndex(null)}
         />
       )}
     </figure>

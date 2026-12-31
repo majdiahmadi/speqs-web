@@ -9,16 +9,18 @@ import {
   X,
   Quote,
 } from 'lucide-react';
-import { TESTIMONIALS as quotes } from '../data/speqsData';
-import { photos, still } from '../data/convocation';
+import { PROGRAM_INFO, TESTIMONIALS as quotes } from '../data/speqsData';
+import {
+  CONVOCATION_PHOTOS,
+  TESTIMONIAL_MEMORY_IDS,
+  getConvocationPhotos,
+  still,
+} from '../data/convocation';
 import { PhotoViewer } from './PhotoViewer';
 
-// Lead with the audience and leave the archive in broadcast order.
-const memories = [...photos].sort(
-  ([a], [b]) => Number(b === 'pagi-2110') - Number(a === 'pagi-2110'),
-);
+const memories = getConvocationPhotos(TESTIMONIAL_MEMORY_IDS);
 const album = memories.map(
-  ([file, caption]) => [still(file), caption] as const,
+  (photo) => [still(photo.id), photo.caption] as const,
 );
 
 function CeremonyMemories() {
@@ -26,33 +28,51 @@ function CeremonyMemories() {
   return (
     <div className="memory-gallery">
       <div className="memory-grid">
-        {memories.map(([name, caption], i) => (
+        {memories.map((photo, i) => (
           <button
-            key={name}
+            key={photo.id}
+            type="button"
             aria-haspopup="dialog"
             aria-label={
               i === 0
-                ? 'Lihat ' + memories.length + ' foto · ' + caption
-                : 'Lihat foto · ' + caption
+                ? 'Lihat ' +
+                  memories.length +
+                  ' foto kenangan · ' +
+                  photo.caption
+                : 'Lihat foto · ' + photo.caption
             }
             onClick={() => setIndex(i)}
           >
             <img
               loading="lazy"
-              width={i ? 320 : 1280}
-              height={i ? 180 : 720}
-              alt={caption}
-              src={still(name, i !== 0)}
+              decoding="async"
+              width={i ? 600 : 1600}
+              height={i ? 400 : 1067}
+              alt={photo.caption}
+              src={still(photo.id, i !== 0)}
             />
             {i === 0 && (
               <span>
-                <Images size={17} /> {memories.length} foto
+                <Images size={17} aria-hidden="true" /> {memories.length} foto
+                kenangan
               </span>
             )}
           </button>
         ))}
       </div>
-      <small>Galeri konvokesyen 2026 · USIMTV</small>
+      <small className="memory-credit">
+        <a href={sitePath('konvokesyen/#galeri')}>
+          Arkib {CONVOCATION_PHOTOS.length} foto
+        </a>{' '}
+        ·{' '}
+        <a
+          href={PROGRAM_INFO.officialLinks.convocationFacebook}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Facebook FPQS USIM
+        </a>
+      </small>
       {index !== null && (
         <PhotoViewer
           album={album}

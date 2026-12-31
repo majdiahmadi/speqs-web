@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { recordings, readRecording, formatTime } from './convocation';
+import {
+  CEREMONY_STORY_CHAPTERS,
+  CONVOCATION_PHOTOS,
+  INTRO_GALLERY_IDS,
+  PHOTO_THEME_LABELS,
+  TESTIMONIAL_MEMORY_IDS,
+  formatTime,
+  getConvocationPhotos,
+  readRecording,
+  recordings,
+} from './convocation';
 
 describe('convocation archive', () => {
   it('shows an unplayed highlight when the fragment is unrelated', () => {
@@ -35,5 +45,46 @@ describe('convocation archive', () => {
       '1:00:00',
       '2:19:30',
     ]);
+  });
+  it('stores 41 unique convocation photos with valid IDs, themes, and captions', () => {
+    expect(CONVOCATION_PHOTOS).toHaveLength(41);
+    const ids = CONVOCATION_PHOTOS.map((photo) => photo.id);
+    expect(new Set(ids).size).toBe(41);
+    for (const photo of CONVOCATION_PHOTOS) {
+      expect(photo.id).toMatch(/^fpqs-(0[1-9]|[1-4]\d)$/);
+      expect(photo.caption.trim().length).toBeGreaterThan(10);
+      expect(PHOTO_THEME_LABELS[photo.theme]).toBeTruthy();
+    }
+  });
+  it('keeps intro, ceremony story, and testimonial homepage photo sets strictly disjoint', () => {
+    const storyIds = CEREMONY_STORY_CHAPTERS.flatMap(
+      (chapter) => chapter.photoIds,
+    );
+    const allHomepageIds = [
+      ...INTRO_GALLERY_IDS,
+      ...storyIds,
+      ...TESTIMONIAL_MEMORY_IDS,
+    ];
+    expect(INTRO_GALLERY_IDS).toHaveLength(6);
+    expect(storyIds).toHaveLength(12);
+    expect(TESTIMONIAL_MEMORY_IDS).toHaveLength(11);
+    expect(new Set(allHomepageIds).size).toBe(29);
+    expect(() => getConvocationPhotos(allHomepageIds)).not.toThrow();
+    expect(() => getConvocationPhotos(['fpqs-99'])).toThrow();
+  });
+  it('uses distinct DSLR video posters disjoint from gallery photos and clean DBP Malay copy', () => {
+    const galleryIds = new Set(CONVOCATION_PHOTOS.map((p) => p.id));
+    const posterIds = recordings
+      .filter((r) => r.poster.startsWith('fpqs-'))
+      .map((r) => r.poster);
+    expect(posterIds).toEqual(['fpqs-20', 'fpqs-27', 'fpqs-43']);
+    expect(new Set(posterIds).size).toBe(3);
+    for (const id of posterIds) expect(galleryIds.has(id)).toBe(false);
+
+    const copy = [
+      ...CONVOCATION_PHOTOS.map((p) => p.caption),
+      ...CEREMONY_STORY_CHAPTERS.flatMap((c) => [c.heading, c.summary]),
+    ].join(' ');
+    expect(copy).not.toMatch(/bergraduasi|Dekan|Sidang [12]/i);
   });
 });
