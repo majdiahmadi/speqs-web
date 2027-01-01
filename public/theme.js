@@ -34,5 +34,5 @@
   }
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta)
-    meta.setAttribute('content', theme === 'dark' ? '#0e2330' : '#0d3043');
+    meta.setAttribute('content', theme === 'dark' ? '#2b2d31' : '#d9dadc');
 })();

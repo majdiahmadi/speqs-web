@@ -41,10 +41,9 @@
   min-height: 76px;
   border-bottom: 3px solid transparent;
 }
-.study-nav a[aria-current],
-.study-nav a:hover {
+.study-nav a[aria-current] {
   color: var(--ink);
-  border-bottom-color: var(--gold);
+  border-bottom-color: var(--accent);
 }
 .study-nav a[aria-current] svg {
   color: var(--accent);
@@ -82,7 +81,7 @@
 }
 .week-grid h4 {
   font: 600 1.7rem/1.3 var(--serif);
-  border-bottom: 2px solid var(--gold);
+  border-bottom: 2px solid var(--yellow);
   padding-bottom: 12px;
 }
 .week-grid h4 small {
@@ -126,9 +125,6 @@
 .mode button[aria-pressed='true'] {
   background: var(--control);
   color: var(--on-control);
-}
-.mode button[aria-pressed='false']:hover {
-  background: var(--highlight);
 }
 .week-summary {
   flex-wrap: wrap;
@@ -179,7 +175,7 @@
   background-color: var(--paper);
   color: var(--ink);
   font-weight: 630;
-  border: 1px solid #84979e;
+  border: 1px solid var(--field-edge);
   border-radius: 8px;
   width: 100%;
   min-height: 48px;
@@ -209,7 +205,7 @@ body:has(dialog.finder[open]) {
   scroll-padding-bottom: 90px;
 }
 .finder::backdrop {
-  background: #001b2dc9;
+  background: var(--scrim);
 }
 .finder > div {
   padding: clamp(18px, 4vw, 38px);
@@ -229,7 +225,7 @@ body:has(dialog.finder[open]) {
 .progress-track span {
   height: 100%;
   display: block;
-  background: var(--gold);
+  background: var(--progress);
   transform-origin: left;
 }
 .progress-label {
@@ -263,12 +259,11 @@ body:has(dialog.finder[open]) {
   margin: 0;
   padding: 11px 12px;
   border-radius: 8px;
-  border: 1px solid #84979e;
+  border: 1px solid var(--field-edge);
 }
 .questions input {
   flex-shrink: 0;
 }
-.questions label:hover,
 .questions label:has(:checked) {
   background: var(--highlight);
   border-color: var(--ink);
@@ -359,7 +354,7 @@ body:has(dialog.finder[open]) {
     border-color 0.2s;
 }
 .milestones button:hover span {
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .milestones button[aria-pressed='true'] {
   color: var(--ink);
@@ -368,7 +363,7 @@ body:has(dialog.finder[open]) {
 .milestones button[aria-pressed='true'] span {
   background: var(--control);
   color: var(--on-control);
-  border-color: var(--control);
+  border-color: var(--control-edge);
 }
 .journey-detail {
   display: grid;

@@ -152,7 +152,7 @@ export function LecturersSection() {
         {!searching && (
           <button
             type="button"
-            className="faculty-toggle"
+            className="btn faculty-toggle"
             aria-controls="faculty-directory"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}

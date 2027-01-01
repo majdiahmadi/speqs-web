@@ -97,7 +97,7 @@
   flex-wrap: wrap;
   padding: 14px 16px;
   background: var(--tint);
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--yellow);
   border-radius: 6px;
   margin: 18px 0;
 }
@@ -166,7 +166,7 @@
   margin-bottom: 8px;
 }
 .finder-count select {
-  border: 1px solid #84979e;
+  border: 1px solid var(--field-edge);
   background: var(--paper);
   color: var(--ink);
   padding: 6px 10px;

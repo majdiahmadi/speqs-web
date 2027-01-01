@@ -30,7 +30,7 @@
   color: var(--ink);
   background: var(--paper);
   font-size: 1rem;
-  border: 1px solid #84979e;
+  border: 1px solid var(--field-edge);
   border-radius: 8px;
   min-height: 48px;
   max-width: 100%;
@@ -112,7 +112,7 @@
 .learning-goal {
   padding: 14px 18px;
   margin: 0 0 22px;
-  border-inline-start: 3px solid var(--gold);
+  border-inline-start: 3px solid var(--yellow);
   background: var(--tint);
 }
 .learning-goal p {
@@ -154,7 +154,7 @@
   height: 20px;
   flex: none;
   margin-top: 2px;
-  accent-color: var(--control);
+  accent-color: var(--progress);
 }
 .registration-checklist small,
 .mode-guide small,

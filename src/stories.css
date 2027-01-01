@@ -18,7 +18,7 @@
   gap: 10px;
   margin-top: 14px;
   padding: 8px 14px;
-  border: 1px solid #ffffff57;
+  border: 1px solid color-mix(in srgb, var(--silver) 34%, transparent);
   border-radius: 9px;
   font-size: 1rem;
   font-weight: 610;
@@ -32,7 +32,7 @@
   flex-shrink: 0;
 }
 .participant-post:hover {
-  color: var(--gold);
+  color: var(--yellow);
   border-color: currentColor;
 }
 body:has(.post-viewer[open]) {
@@ -55,7 +55,7 @@ body:has(.post-viewer[open]) {
   flex-direction: column;
 }
 .post-viewer::backdrop {
-  background: #03141fe8;
+  background: color-mix(in srgb, var(--gray) 91%, transparent);
 }
 .post-bar,
 .post-zoom {
@@ -95,8 +95,8 @@ body:has(.post-viewer[open]) {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #f5f2ed;
-  color: var(--navy);
+  background: var(--silver);
+  color: var(--gray);
 }
 .post-content img {
   display: block;
@@ -113,7 +113,7 @@ body:has(.post-viewer[open]) {
   outline-offset: -3px;
 }
 .stories .post-content:focus-visible {
-  outline-color: #866024;
+  outline-color: var(--gray);
 }
 .stories .reader .story-context {
   font-size: 1rem;
@@ -132,7 +132,7 @@ body:has(.post-viewer[open]) {
   animation: appear 0.28s ease-out;
 }
 .stories figure > svg {
-  color: var(--gold);
+  color: var(--yellow);
   margin-bottom: 14px;
 }
 .stories blockquote {
@@ -145,10 +145,10 @@ body:has(.post-viewer[open]) {
   line-height: 1.48;
 }
 .stories figcaption {
-  color: var(--gold);
+  color: var(--yellow);
 }
 .read-story {
-  color: white;
+  color: var(--silver);
   margin-top: 10px;
 }
 .read-story[aria-expanded='true'] svg {
@@ -167,7 +167,7 @@ body:has(.post-viewer[open]) {
   position: relative;
   border-radius: 5px;
   overflow: hidden;
-  background: #021923;
+  background: var(--gray);
   min-height: 44px;
   aspect-ratio: 3/2;
 }
@@ -192,10 +192,10 @@ body:has(.post-viewer[open]) {
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 6px;
-  background: #03141fdf;
+  background: color-mix(in srgb, var(--gray) 87%, transparent);
 }
 .stories :focus-visible {
-  outline-color: var(--gold);
+  outline-color: var(--yellow);
 }
 .memory-gallery small {
   margin-top: 12px;

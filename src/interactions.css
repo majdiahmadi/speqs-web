@@ -67,7 +67,7 @@
 }
 .photo-error,
 .photo-error p {
-  color: white;
+  color: var(--silver);
 }
 .photo-error {
   display: grid;

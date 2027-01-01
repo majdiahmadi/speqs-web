@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<
                 href={buildWhatsAppUrl(admin.phoneRaw, [], 'penuh')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--accent-whatsapp)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--accent-whatsapp-hover)]"
+                className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--control)] px-4 py-2 text-sm font-bold text-[var(--on-control)] hover:bg-[var(--control-hover)]"
               >
                 <MessageCircle
                   className="h-4 w-4 shrink-0"

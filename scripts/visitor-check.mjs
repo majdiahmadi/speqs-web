@@ -92,6 +92,29 @@ async function readQr(page, bytes) {
   assert.equal(address, 'https://majdiahmadi.github.io/speqs-web/');
 }
 
+// The patterned faculty section can prevent automated contrast checks from
+// resolving a transparent background. Check the rendered button directly.
+async function checkFacultyToggle(page) {
+  const toggle = page.locator('.faculty-toggle');
+  const colors = await page
+    .locator('.hero button.btn, .faculty-toggle')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { color, backgroundColor } = getComputedStyle(button);
+        return [color, backgroundColor];
+      }),
+    );
+  assert.deepEqual(
+    colors[1],
+    colors[0],
+    'Faculty toggle must use the primary action colours',
+  );
+  await toggle.click();
+  await page.locator('#faculty-directory').waitFor();
+  await toggle.click();
+  await page.locator('#faculty-directory').waitFor({ state: 'hidden' });
+}
+
 export async function checkVisitors(open, url, checkWidth) {
   await checkFinder(open, checkWidth);
   const p = await open(390, 844);
@@ -203,6 +226,7 @@ export async function checkVisitors(open, url, checkWidth) {
   const wide = await open(1440, 900);
   await visual(wide, 'desktop-home');
   await audit(wide);
+  await checkFacultyToggle(wide);
   await wide.locator('.course-head h3 button').first().focus();
   await wide.keyboard.press('Enter');
   await wide.locator('.subject-btn').first().focus();
@@ -219,6 +243,9 @@ export async function checkVisitors(open, url, checkWidth) {
   // At 200% zoom a 1440 x 900 desktop has a 720 x 450 CSS viewport.
   await wide.setViewportSize({ width: 720, height: 450 });
   await checkWidth(wide);
+  await wide.locator('.tools button').first().click();
+  await checkFacultyToggle(wide);
+  await wide.locator('.tools button').first().click();
   await wide.goto(url + '#yuran-daftar');
   await wide.locator('.options button').last().click();
   await checkWidth(wide);

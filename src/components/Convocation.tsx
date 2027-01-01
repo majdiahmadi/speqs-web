@@ -335,7 +335,11 @@ function CeremonyUniqueness() {
       <div className="story-intro">
         <h3>Satu pentas, pelbagai generasi</h3>
         <p aria-live="polite" aria-atomic="true">
-          {storyText[activeChapter.id]}
+          {CEREMONY_STORY_CHAPTERS.map(({ id }) => (
+            <span key={id} aria-hidden={id !== activeId}>
+              {storyText[id]}
+            </span>
+          ))}
         </p>
         <div
           className="story-tabs"
